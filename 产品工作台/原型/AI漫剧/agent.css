@@ -33,3 +33,6 @@
 .agent-hero{min-height:112px;justify-content:center;padding:17px 16px 16px}.agent-hero h1{font-size:23px;letter-spacing:-.4px;text-align:center}.agent-hero p{margin-top:6px;font-size:11px;text-align:center;color:#929887}.agent-tabs{padding-top:9px;padding-bottom:10px}
 /* 强制页面级标题组居中，不受外层网格和按钮布局影响。 */
 .agent-hero{width:100%;box-sizing:border-box;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}.agent-hero h1,.agent-hero p{display:block;width:100%;box-sizing:border-box;text-align:center!important;margin-left:0;margin-right:0}.agent-hero h1{margin-top:0;margin-bottom:0}.agent-hero p{margin-top:6px;margin-bottom:0}
+/* 头部边界修正：移除无意义底纹，恢复与页面容器一致的左右边界。 */
+.agent-hero{width:auto;box-sizing:border-box;margin-left:-16px;margin-right:-16px;background:#fffaf0;border-bottom:1px solid #eee9d8;background-image:none}
+.agent-hero h1,.agent-hero p{max-width:100%}
