@@ -36,3 +36,5 @@
 /* 头部边界修正：移除无意义底纹，恢复与页面容器一致的左右边界。 */
 .agent-hero{width:auto;box-sizing:border-box;margin-left:-16px;margin-right:-16px;background:#fffaf0;border-bottom:1px solid #eee9d8;background-image:none}
 .agent-hero h1,.agent-hero p{max-width:100%}
+.writing-assistant{border-left:3px solid #e5c66d;background:#fffaf0}.agent-user-bubble{border:1px solid #f0dfa0}.writing-mode .writing-document textarea{white-space:pre-wrap}.writing-mode #writing-ai:disabled{opacity:.72}
+.writing-assistant{border-left:3px solid #e5c66d;background:#fffaf0}.agent-user-bubble{border:1px solid #f0dfa0}.writing-mode .writing-document textarea{white-space:pre-wrap}.writing-mode #writing-ai:disabled{opacity:.72}
