@@ -4,13 +4,13 @@ function initPopularStage(kind='comic'){
 const isCommerce=kind==='commerce';
 const entries=isCommerce?commerceItems.slice(0,3).map(t=>({title:t.name,art:'commerce/'+t.art,tags:[t.type,t.category]})):templates;
 const stage=document.querySelector('.popular-stage');stage.classList.toggle('popular-commerce',isCommerce);stage.setAttribute('aria-label',isCommerce?'热门带货模板':'热门漫剧模板');
-if(isCommerce){stage.querySelector('.popular-action>div>small').textContent='让商品卖点，成为下单理由';stage.querySelector('#popular-income').textContent='好物也能拍出爆款感';stage.querySelector('#popular-create').innerHTML='一键复刻 <span>→</span>';}
+if(isCommerce){stage.querySelector('.popular-action>div>small').textContent='热门带货模板';stage.querySelector('#popular-income').textContent='预估收益 ¥14,168';stage.querySelector('#popular-create').innerHTML='一键复刻 <span>→</span>';}
 
 const popularDeck=document.querySelector('#popular-deck');
 const popularSlots=[entries.length-1,...entries.map((_,i)=>i),0];
 let popularSlot=1;
 const popularHooks=isCommerce?['用细节与光影，拍出商品质感','把卖点写进故事，让好物被看见','展示上脚效果，给用户心动理由']:['从一颗子弹开始，小人物逆袭废土','大力士老爸带娃，温情日常藏着大反差'];
-popularDeck.innerHTML=popularSlots.map((i,n)=>`<button class="popular-card" data-popular-slot="${n}" aria-label="查看${entries[i].title}" aria-current="${n===popularSlot}"><img src="assets/${entries[i].art}" alt="${entries[i].title}参考封面"><span class="popular-card-copy"><strong>${entries[i].title}</strong><span class="popular-card-tags">${entries[i].tags.join(' / ')}</span><span class="popular-card-hook">${popularHooks[i]}</span></span></button>`).join('');
+popularDeck.innerHTML=popularSlots.map((i,n)=>`<button class="popular-card" data-popular-slot="${n}" aria-label="查看${entries[i].title}" aria-current="${n===popularSlot}"><img src="assets/${entries[i].art}" alt="${entries[i].title}参考封面"><span class="popular-card-copy"><strong>${entries[i].title}</strong><span class="popular-card-tags">${entries[i].tags.join(' / ')}</span><span class="popular-card-hook">${popularHooks[i]}</span>${isCommerce?`<span class="popular-card-heat">🔥 ${['8.6万','6.9万','5.4万'][i]||'4.8万'} 热度</span>`:``}</span></button>`).join('');
 const popularPagination=document.querySelector('#popular-pagination');
 popularPagination.innerHTML=entries.map((t,i)=>`<button data-popular-index="${i}" aria-label="切换到${t.title}" aria-current="${i===0}"></button>`).join('');
 function popularUpdate(){if(!popularDeck.isConnected)return;const center=popularDeck.getBoundingClientRect().left+popularDeck.clientWidth/2;let distance=Infinity;[...popularDeck.children].forEach((card,n)=>{const r=card.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<distance){distance=d;popularSlot=n;}});[...popularDeck.children].forEach((card,n)=>card.setAttribute('aria-current',String(n===popularSlot)));popularPagination.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-current',String(i===popularSlots[popularSlot])));document.querySelector('#popular-create').setAttribute('aria-label','复刻'+entries[popularSlots[popularSlot]].title);popularDeck.closest('.inspiration-page').style.setProperty('--popular-backdrop','url("assets/'+entries[popularSlots[popularSlot]].art+'")');}
