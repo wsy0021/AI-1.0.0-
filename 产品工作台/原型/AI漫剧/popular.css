@@ -14,3 +14,6 @@
 
 /* 带货顶部只承担功能导航，不展示收益。 */
 .popular-commerce .popular-action{justify-content:center}.popular-commerce .popular-action>div[hidden]{display:none}.popular-commerce .popular-action>button{min-width:150px;background:#ffe58a;color:#57421c}.popular-commerce .popular-card-copy strong{font-size:23px}.popular-commerce .popular-card-copy{bottom:22px}
+
+/* 带货功能入口：左侧当前功能说明，右侧立即创作。 */
+.popular-commerce .popular-action{justify-content:space-between;align-items:center;gap:14px}.popular-commerce .popular-action>div{flex:1;min-width:0}.popular-commerce .popular-action small:empty{display:none}.popular-commerce .popular-action strong{font-size:12px;line-height:1.7;color:#776b50;max-width:none;margin:0;letter-spacing:0;font-weight:500}.popular-commerce .popular-action>button{min-width:108px;flex-shrink:0;padding:0 14px}
