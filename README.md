@@ -21,3 +21,12 @@
 - [漫剧／短剧生成流程（当前）](产品工作台/09_漫剧短剧生成流程.md)
 
 - [带货生成流程（当前）](产品工作台/10_带货生成流程.md)
+
+## GitHub 版本
+
+- [在线原型（GitHub Pages）](https://wsy0021.github.io/AI-1.0.0-/)
+- [AI漫剧生成页](https://wsy0021.github.io/AI-1.0.0-/产品工作台/原型/AI漫剧/index.html?page=create)
+- [AI带货页](https://wsy0021.github.io/AI-1.0.0-/产品工作台/原型/AI漫剧/index.html?page=commerce)
+- [智能体创作页](https://wsy0021.github.io/AI-1.0.0-/产品工作台/原型/AI漫剧/index.html?page=agent)
+
+后续原型修改以本仓库为唯一维护源，提交并推送到 `main` 后由 GitHub Pages 发布。
