@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Manus",
+    "url": "https://manus.im/",
+    "final_url": "https://manus.im/",
+    "text": "Manus: Hands On AI\nSign in\nSign up\nFeatures\nSolutions\nResources\nEvents\nBusiness\nPricing\nSign in\nSign up\nIntroducing Manus 2.0\nWhat can I do for you?\nCreate slides\nBuild website\nCreate games\nNew\nVideo\nNew\nDesign\nMore\nCreate slides\nBuild website\nCreate games\nNew\nVideo\nNew\nDesign\nMore\nLess structure,\nmore intelligence.\nProduct\nPricing\nWeb app\nAI design\nAI slides\nAI image generator\nAI music generator\nVideo\nWide Research\nSlack integration\nAll models\nCue\nMore features\nResources\nDownload\nBlog\nDocs\nUpdates\nMarketplace\nHelp center\nTrust center\nAPI\nTeam plan\nStartups\nPlaybook\nBrand assets\nCommunity\nEvents\nFellows\nCompare\nVS ChatGPT\nVS Lovable\nVS Replit\nDownload\nMobile app\nDesktop app\nMy Browser\nBusiness\nTeam plan\nFor Small business\nSSO\nAPI\nCompany\nAbout us\nCareers\nFor media\nTerms of service\nPrivacy policy\n© 2026 Manus AI\nEnglish"
+  },
+  {
+    "name": "Lovart",
+    "url": "https://www.lovart.ai/",
+    "error": "<urlopen error [Errno 54] Connection reset by peer>"
+  },
+  {
+    "name": "Flowith",
+    "url": "https://flowith.io/",
+    "error": "<urlopen error timed out>"
+  },
+  {
+    "name": "Coze",
+    "url": "https://www.coze.com/",
+    "final_url": "https://www.coze.com/",
+    "text": "Coze-AI Agent Intelligent Office Platform-Coze Redefines Productivity and Efficiency with AI"
+  }
+]
