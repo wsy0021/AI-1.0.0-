@@ -43,3 +43,22 @@
 .writing-generation-state{min-height:208px;box-sizing:border-box;border:1px solid #ece8da;border-radius:13px;background:linear-gradient(145deg,#fffdf6,#f5f4ee);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 14px;margin:8px 0 7px;text-align:center}.writing-generation-spinner{width:30px;height:30px;border:3px solid #f0e5bc;border-top-color:#c8a84d;border-radius:50%;animation:writing-spin .85s linear infinite;margin-bottom:10px}.writing-generation-state>strong{font-size:14px;color:#4f5549}.writing-generation-state>p{font-size:11px;color:#817f6d;margin:6px 0 10px;min-height:18px}.writing-generation-state ol{display:flex;align-items:center;gap:8px;list-style:none;padding:0;margin:0 0 8px}.writing-generation-state li{font-size:9px;color:#a0a394;background:#efeee8;border-radius:12px;padding:5px 8px;white-space:nowrap}.writing-generation-state li[aria-current=step]{background:#fff0b9;color:#856d35}.writing-generation-state li[data-done]{background:#ecebdd;color:#7e806b}.writing-generation-state>small{font-size:9px;color:#a1a393}.writing-generation-state>button{margin-top:10px;background:transparent;border:1px solid #e5e2d6;color:#858a7d;border-radius:15px;padding:5px 12px;font-size:10px}@keyframes writing-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.writing-generation-spinner{animation:none;border-top-color:#c8a84d}}
 
 .writing-mode .writing-document textarea[hidden],.writing-mode .writing-prompt-ideas[hidden]{display:none!important}
+
+.novel-rank{padding:14px 0 12px;margin:0 0 14px;background:#fff;border:1px solid #ecebdf;border-radius:17px}
+.novel-rank h3{margin:0 14px 9px;color:#34392f;font-size:15px;font-weight:650}
+.novel-rank-filters{display:flex;gap:6px;margin:0 14px 9px;overflow-x:auto;scrollbar-width:none}
+.novel-rank-filters button{flex:none;min-height:32px;padding:0 10px;border-radius:16px;background:transparent;color:#666d61;font-size:12px}
+.novel-rank-filters button[aria-pressed=true]{background:#fff0b9;color:#625022;font-weight:650}
+.novel-rank-list{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-auto-columns:minmax(138px,1fr);gap:2px 8px;list-style:none;margin:0;padding:0 14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:14px}
+.novel-rank-list li{min-width:0;scroll-snap-align:start}
+.novel-rank-list button{display:grid;grid-template-columns:28px 10px minmax(0,1fr);align-items:center;gap:5px;width:100%;min-height:46px;padding:4px 2px;background:transparent;text-align:left}
+.novel-rank button:focus-visible{outline:2px solid #9b782f;outline-offset:-2px}
+.novel-rank-cover{display:grid;place-items:center;width:28px;height:37px;border-radius:4px;background:#e5ebf1;color:#345369;font-size:15px;font-weight:650}
+.novel-rank-cover[data-tone=gold]{background:#f6eacc;color:#6f5020}
+.novel-rank-cover[data-tone=red]{background:#f4e4df;color:#8b493d}
+.novel-rank-cover[data-tone=green]{background:#e6ece0;color:#415e42}
+.novel-rank-position{color:#797569;font-size:11px;font-weight:650;text-align:center}
+.novel-rank-list li:nth-child(-n+3) .novel-rank-position{color:#a45932}
+.novel-rank-copy strong,.novel-rank-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.novel-rank-copy strong{color:#34392f;font-size:12px;font-weight:650}
+.novel-rank-copy small{margin-top:3px;color:#706754;font-size:10px}
