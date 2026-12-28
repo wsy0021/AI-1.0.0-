@@ -16,3 +16,6 @@
 
 /* 金刚入口区暂时隐藏，保留后续恢复入口；Banner取消叠压留白。 */
 .commerce-page>.commerce-tools{display:none}.commerce-hero{padding-bottom:14px}
+
+/* 带货首页模块间距整理：热门功能和商品分类各自成组。 */
+.commerce-page>.commerce-hot{margin:0 12px 18px;padding:15px 0 16px;background:#fff;border:1px solid #ece9de;border-radius:17px;box-shadow:0 3px 12px rgba(71,68,49,.035);overflow:hidden}.commerce-page>.commerce-hot .commerce-section-heading{padding:0 14px;margin-bottom:12px;min-height:22px}.commerce-page>.commerce-hot .commerce-section-heading h2{font-size:15px;line-height:22px}.commerce-page>.commerce-hot .commerce-section-heading>button{font-size:10px}.commerce-page>.commerce-hot .commerce-hot-track{padding:0 14px 2px}.commerce-page>.commerce-categories{position:relative;top:auto;margin:0 12px 16px;padding:11px 12px 0;gap:18px;border:1px solid #e9e7dd;border-radius:14px;background:#fff;box-shadow:0 2px 9px rgba(71,68,49,.025)}.commerce-page>.commerce-categories button{min-height:34px;padding-bottom:11px;font-size:12px}.commerce-page>.commerce-results{padding-top:0}
