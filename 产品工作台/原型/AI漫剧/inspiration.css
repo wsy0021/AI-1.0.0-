@@ -8,3 +8,17 @@
 .income-template-compare .income-template-copy>button{margin-top:auto;align-self:flex-end;min-height:35px;padding:0 13px;border-radius:19px;background:#ffe08a;color:#695020;font-size:11px;font-weight:600;white-space:nowrap}.income-template-compare .income-template-footer{min-height:58px}.income-template-compare .income-template-value{display:flex;align-items:baseline;gap:7px;margin:0;padding:0}.income-template-compare .income-template-value>span{margin:0;font-size:10px;white-space:nowrap}.income-template-compare .income-template-value strong{font-size:23px}.income-template-compare .income-template-value strong small{font-size:13px}.income-template-compare .income-template-hot{flex:0 0 auto;font-size:10px!important;white-space:nowrap}@media(max-width:380px){.income-template-compare .income-template-footer{gap:5px;padding:11px 12px}.income-template-compare .income-template-value{gap:4px}.income-template-compare .income-template-value strong{font-size:21px}.income-template-compare .income-template-hot{font-size:9px!important}}
 /* 漫剧灵感三分类等宽居中分布。 */
 .inspiration-categories[aria-label="素材分类"]{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:22px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;overscroll-behavior-x:contain}.inspiration-categories[aria-label="素材分类"]::-webkit-scrollbar{display:none}.inspiration-categories[aria-label="素材分类"] button{flex:0 0 auto;width:auto;text-align:center;white-space:nowrap}
+
+/* 收益数据说明入口与统一底部弹层。 */
+.income-template-compare .income-template-footer{justify-content:flex-start;gap:8px}
+.income-template-compare .income-template-footer .income-template-value{flex:1;min-width:0;white-space:nowrap}
+.income-template-compare .income-info-trigger{flex:0 0 18px;width:18px;height:18px;min-height:18px;padding:0;display:grid;place-items:center;border:1px solid #b7a778;border-radius:50%;background:transparent;color:#8e7945;font-size:11px;font-family:Georgia,serif;font-weight:700;line-height:1}
+.income-template-compare .income-template-hot{margin-left:auto}
+.income-info-layer{position:absolute;inset:0;z-index:45;display:flex;align-items:flex-end;padding:14px 10px 0;background:rgba(35,38,31,.42)}
+.income-info-dialog{width:100%;box-sizing:border-box;padding:23px 19px 25px;border-radius:22px 22px 0 0;background:#fffdf7;box-shadow:0 -8px 30px rgba(32,34,28,.12)}
+.income-info-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.income-info-dialog h2{margin:0;color:#34392f;font-size:18px;line-height:1.45;font-weight:650;letter-spacing:-.3px}
+.income-info-close{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#f2f1e9;color:#747968;font-size:21px;line-height:1}
+.income-info-dialog p{margin:15px 0 21px;color:#838a7a;font-size:12px;line-height:1.9}
+.income-info-confirm{width:100%;min-height:45px;border-radius:24px;background:#ffe58a;color:#5f4b20;font-size:13px;font-weight:600}
+.income-info-layer :focus-visible{outline:2px solid #b99b45;outline-offset:3px}
