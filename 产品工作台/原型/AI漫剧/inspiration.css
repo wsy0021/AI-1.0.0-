@@ -12,7 +12,7 @@
 /* 收益数据说明入口与统一底部弹层。 */
 .income-template-compare .income-template-footer{justify-content:flex-start;gap:8px}
 .income-template-compare .income-template-footer .income-template-value{flex:1;min-width:0;white-space:nowrap}
-.income-template-compare .income-info-trigger{flex:0 0 18px;width:18px;height:18px;min-height:18px;padding:0;display:grid;place-items:center;border:1px solid #b7a778;border-radius:50%;background:transparent;color:#8e7945;font-size:11px;font-family:Georgia,serif;font-weight:700;line-height:1}
+.income-template-compare .income-info-trigger{flex:0 0 18px;width:18px;height:18px;min-height:18px;align-self:center;margin-left:1px;padding:0;display:grid;place-items:center;border:1px solid #b7a778;border-radius:50%;background:transparent;color:#8e7945;font-size:11px;font-family:Georgia,serif;font-weight:700;line-height:1}
 .income-template-compare .income-template-hot{margin-left:auto}
 .income-info-layer{position:absolute;inset:0;z-index:45;display:flex;align-items:flex-end;padding:14px 10px 0;background:rgba(35,38,31,.42)}
 .income-info-dialog{width:100%;box-sizing:border-box;padding:23px 19px 25px;border-radius:22px 22px 0 0;background:#fffdf7;box-shadow:0 -8px 30px rgba(32,34,28,.12)}
