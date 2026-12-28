@@ -31,7 +31,7 @@ const templates=[{name:'废土黑作坊：从造一级弹开始',short:'废土�
 const icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 const play=()=>`<span class="play">${icon('play')}</span>`;
 const earning=`<div class="earning"><small>预估收益</small><strong>¥14,168</strong></div>`;
-document.querySelectorAll('[data-distribution]').forEach(button=>button.addEventListener('click',()=>{inspirationFilters.comic='全部';openInspiration('comic');}));
+document.querySelectorAll('[data-distribution]').forEach(button=>button.addEventListener('click',()=>{inspirationFilters.comic={hot:'爆款风向',earn:'漫剧创收',promote:'短剧推广'}[button.dataset.distribution];openInspiration('comic');}));
 document.querySelector('#hub-remake').addEventListener('click',()=>openComic('remake'));
 const shelfItems=[{template:0,name:'废土黑作坊',tag:'末世逆袭',art:'poster-2.jpg'},{template:1,name:'山野奶爸',tag:'亲情治愈',art:'poster-3.jpg'}];
 let shelfKind='comic';
