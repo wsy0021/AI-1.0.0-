@@ -23,7 +23,7 @@
 .commerce-page>.commerce-hot .commerce-section-heading h2{font-size:15px;line-height:22px}
 .commerce-page>.commerce-hot .commerce-section-heading>button{font-size:10px}
 .commerce-page>.commerce-hot .commerce-hot-track{padding:0 12px;gap:8px;scroll-padding-inline:12px}
-.commerce-page>.commerce-categories{position:sticky;top:0;z-index:4;margin:0 12px 10px;padding:0;gap:20px;min-height:40px;align-items:center;flex-wrap:nowrap;border:0;border-bottom:1px solid #e8e8df;border-radius:0;background:#f7f7f5;box-shadow:none}
+.commerce-page>.commerce-categories{position:relative;top:auto;z-index:auto;margin:0 12px 10px;padding:0;gap:20px;min-height:40px;align-items:center;flex-wrap:nowrap;border:0;border-bottom:1px solid #e8e8df;border-radius:0;background:#f7f7f5;box-shadow:none}
 .commerce-page>.commerce-categories button{height:40px;min-height:40px;padding:0 0 2px;font-size:12px}
 .commerce-page>.commerce-results{padding-top:0}
 
