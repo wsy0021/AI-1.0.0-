@@ -20,6 +20,8 @@
 
 /* 首页轮播与品牌标题共享沉浸背景。 */
 #home .comic-home-hero{margin-bottom:0}
-.comic-home-hero .popular-stage{padding:5px 0 29px;background:transparent}
-.comic-home-hero .popular-deck{height:250px}
-.comic-home-hero .popular-card{height:242px}
+.comic-home-hero .popular-stage{padding:2px 0 22px;background:transparent}
+.comic-home-hero .popular-deck{height:212px}
+.comic-home-hero .popular-card{height:204px}
+.comic-home-hero .popular-card-copy{bottom:11px}
+.comic-home-hero .popular-pagination button{height:22px}
