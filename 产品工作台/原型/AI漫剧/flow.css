@@ -14,3 +14,5 @@
 .collection-mode .subhead{position:sticky}.collection-mode .subhead h2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 132px);text-align:center;grid-column:auto;grid-row:auto}
 
 .flow-footer.drama-manage-footer{grid-template-columns:1.45fr .8fr}.flow-footer.drama-manage-footer #drama-batch-download{min-width:0}.flow-footer.drama-manage-footer #drama-batch-delete{min-width:0}
+
+.output-settings>.drama-range{display:block;float:none;text-align:left;margin:-1px 0 0;padding:9px 2px 12px;border-top:1px solid #f0f0e8;font-size:10px;line-height:1.5;color:#999f8b}
