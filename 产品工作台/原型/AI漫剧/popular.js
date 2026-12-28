@@ -1,4 +1,3 @@
-let popularObserver=null;
 const popularStageMarkup='<section class="popular-stage" aria-label="热门漫剧模板"><div class="popular-deck" tabindex="0" aria-label="左右切换热门模板"></div><div class="popular-pagination"></div><div class="popular-action"><div><small>预估收益</small><strong class="popular-income">¥14,168</strong></div><button class="popular-create">我也要做爆款 <span>→</span></button></div></section>';
 function initPopularStage(stage, kind='comic'){
 const backdrop=stage.closest('.inspiration-hero');

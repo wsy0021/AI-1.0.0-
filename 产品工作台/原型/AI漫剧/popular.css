@@ -26,3 +26,9 @@
 .comic-home-hero .popular-card{height:204px}
 .comic-home-hero .popular-card-copy{bottom:11px}
 .comic-home-hero .popular-pagination button{height:22px}
+
+/* 带货首页使用同一轮播和浅色沉浸背景。 */
+.commerce-home-hero{margin-bottom:0}
+.commerce-home-hero .popular-stage{background:transparent;padding:5px 0 20px}
+.commerce-home-hero .popular-deck{height:250px}
+.commerce-home-hero .popular-card{height:242px;box-shadow:0 12px 24px #655c392a}
