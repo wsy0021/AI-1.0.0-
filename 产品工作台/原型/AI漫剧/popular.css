@@ -17,3 +17,9 @@
 
 /* 带货功能入口：左侧当前功能说明，右侧立即创作。 */
 .popular-commerce .popular-action{justify-content:space-between;align-items:center;gap:14px}.popular-commerce .popular-action>div{flex:1;min-width:0}.popular-commerce .popular-action small{display:block;font-size:17px;line-height:1.35;color:#433722;max-width:none;margin:0 0 4px;letter-spacing:-.35px;font-weight:700}.popular-commerce .popular-action strong{font-size:11px;line-height:1.6;color:#776b50;max-width:none;margin:0;letter-spacing:0;font-weight:500}.popular-commerce .popular-action>button{min-width:108px;flex-shrink:0;padding:0 14px}
+
+/* 首页轮播与品牌标题共享沉浸背景。 */
+#home .comic-home-hero{margin-bottom:0}
+.comic-home-hero .popular-stage{padding:5px 0 29px;background:transparent}
+.comic-home-hero .popular-deck{height:250px}
+.comic-home-hero .popular-card{height:242px}
