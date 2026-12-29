@@ -32,3 +32,14 @@
 .commerce-home-hero .popular-stage{background:transparent;padding:5px 0 20px}
 .commerce-home-hero .popular-deck{height:250px}
 .commerce-home-hero .popular-card{height:242px;box-shadow:0 12px 24px #655c392a}
+
+.popular-commerce .popular-product-source{
+ display:none;position:absolute;right:7px;bottom:7px;width:50px;aspect-ratio:1;
+ overflow:hidden;border:2px solid #fff;border-radius:8px;background:#f7f4eb;
+ box-shadow:0 2px 8px #29251f40;
+}
+.popular-commerce .popular-card[aria-current=true] .popular-product-source{display:block}
+.popular-commerce .popular-product-source>span{
+ position:absolute;inset:auto 0 0;background:#25251fd9;color:#fff;
+ font-size:9px;line-height:14px;text-align:center;
+}
