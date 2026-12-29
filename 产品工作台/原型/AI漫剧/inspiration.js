@@ -21,7 +21,7 @@ function comicIncomeCard(index, onHome=false){
    </div>
   </div>
   <div class="income-template-footer">
-   <div class="income-template-value"><span>预估收益</span><button type="button" class="income-info-trigger" data-income-info aria-haspopup="dialog" aria-label="查看预估收益和热度说明">i</button><strong><small>¥</small>14,168</strong></div>
+   <div class="income-template-value"><span>预估收益</span><strong><small>¥</small>14,168</strong><button type="button" class="income-info-trigger" data-income-info aria-haspopup="dialog" aria-label="查看预估收益和热度说明">i</button></div>
    <span class="income-template-hot">🔥 ${index===0?'12.8万':'9.6万'} 热度</span>
   </div>
  </article>`;
