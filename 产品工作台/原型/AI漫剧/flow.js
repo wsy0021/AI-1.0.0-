@@ -108,17 +108,22 @@ function dramaCollectionCard(collection,preview=false){
 
 function openMy(){
  const cards=dramaCollections.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(collection=>dramaCollectionCard(collection));
- const preview=new URLSearchParams(location.search).get('review')==='drama-covers';
- if(preview){
-  const samples=['done','running','failed'].map((status,index)=>{
+ const reviewMode=new URLSearchParams(location.search).get('review');
+ if(reviewMode==='drama-covers'||reviewMode==='drama-failed'){
+  const scenarios=reviewMode==='drama-failed'
+   ? [['failed'],['done','failed','failed']]
+   : [['done'],['running'],['failed']];
+  const samples=scenarios.map((states,index)=>{
    const template=index%templates.length;
+   const {name,plot}=templates[template];
    return dramaCollectionCard({
-    id:'cover-preview-'+status,template,kind:'comic',title:templates[template].name,
+    id:'cover-preview-'+index,template,kind:'comic',title:name,
     settings:{style:'3D漫剧'},
-    episodes:[{number:1,status,input:{description:templates[template].plot}}]
+    episodes:states.map((status,number)=>({number:number+1,status,input:{description:plot}}))
    },true);
   });
-  cards.unshift('<p class="drama-cover-preview-note">封面状态示例 · 仅供评审</p>'+samples.join(''));
+  const label=reviewMode==='drama-failed'?'生成失败示例 · 仅供评审':'封面状态示例 · 仅供评审';
+  cards.unshift('<p class="drama-cover-preview-note">'+label+'</p>'+samples.join(''));
  }
  showSub('我的',`<header class="my-heading"><span class="brandmark">${icon('user')}</span><div><h1>我的</h1><p>作品与剧集，随时找回</p></div></header>
   <section class="my-task-section">
