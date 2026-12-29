@@ -52,3 +52,9 @@
 #comic-custom-episodes>div{display:flex;gap:8px}
 #comic-custom-count{min-width:0;flex:1;min-height:42px;padding:8px 10px;border:1px solid #dedbcf;border-radius:10px;background:#fff;font:inherit}
 #comic-custom-episodes button{min-height:42px;padding:0 16px;border-radius:12px;background:#ffe58a;color:#594417;font-size:12px;font-weight:650}
+
+.comic-episode-setting>summary{cursor:pointer;list-style:none;border-bottom:0}
+.comic-episode-setting>summary::-webkit-details-marker{display:none}
+.comic-episode-setting[open]>summary>span:last-child{transform:rotate(90deg);background:#fff1bd}
+.comic-episode-controls{border:0;margin:0;padding:0 0 8px;min-width:0}
+.comic-episode-controls:disabled{opacity:.65}

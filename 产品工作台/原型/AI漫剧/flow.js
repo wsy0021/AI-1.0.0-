@@ -17,11 +17,13 @@ document.querySelector('label[for="comic-description"]').textContent='创意剧�
 if(locked){title.readOnly=true;title.classList.add('drama-locked');document.querySelector('.subhead h2').textContent=isRetry?'再次创作 · 第'+context.episodeNumber+'集':'继续创作';}
 // 集数和生成范围随已确认的设置更新。
 const range=form.querySelector('#drama-range');
-const episodeSetting=form.querySelector('[data-comic-setting="episodes"]');
+const episodeSetting=form.querySelector('.comic-episode-setting');
 if(isRetry){
  comicDraft.episodes='1集';
  episodeSetting.querySelector('strong').textContent='1集';
- episodeSetting.disabled=true;
+ episodeSetting.querySelector('fieldset').disabled=true;
+ episodeSetting.querySelector('[data-episode-count="1集"]').setAttribute('aria-pressed','true');
+ episodeSetting.querySelectorAll('[data-episode-count]:not([data-episode-count="1集"]),[data-custom-episodes]').forEach(button=>button.setAttribute('aria-pressed','false'));
 }
 function refresh(){
  const count=parseInt(comicDraft.episodes,10);
@@ -34,7 +36,7 @@ form.addEventListener('input',refresh);
 form.addEventListener('change',refresh);
 form.addEventListener('click',()=>queueMicrotask(refresh));
 if(locked){
- form.querySelectorAll('[data-style],[data-comic-setting]:not([data-comic-setting="episodes"])').forEach(element=>{
+ form.querySelectorAll('[data-style],[data-comic-setting]').forEach(element=>{
   element.disabled=true;
   element.classList.add('drama-locked');
  });

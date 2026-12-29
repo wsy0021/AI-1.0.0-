@@ -22,9 +22,24 @@ function comicOutputMarkup(){
    ? Number.isInteger(episodeCount)&&episodeCount>=1&&episodeCount<=40
    : options.includes(comicDraft[field]);
   if(!valid)comicDraft[field]=options[0];
-  return `<button type="button" class="comic-output-setting" data-comic-setting="${field}" aria-haspopup="dialog">
-   <span>${label}</span><strong>${comicDraft[field]}</strong><span aria-hidden="true">›</span>
-  </button>${field==='episodes'?'<p id="drama-range" class="drama-range" aria-live="polite"></p>':''}`;
+  const summary=`<span>${label}</span><strong>${comicDraft[field]}</strong><span aria-hidden="true">›</span>`;
+  if(field==='episodes'){
+   const isCustom=!options.includes(comicDraft[field]);
+   return `<details class="comic-episode-setting" open>
+    <summary class="comic-output-setting">${summary}</summary>
+    <fieldset class="comic-episode-controls" aria-label="${label}">
+     <div class="comic-locale-options comic-episode-options">
+      ${options.map(value=>`<button type="button" data-episode-count="${value}" aria-pressed="${value===comicDraft.episodes}">${value}</button>`).join('')}
+      <button type="button" data-custom-episodes aria-pressed="${isCustom}" aria-expanded="false" aria-controls="comic-custom-episodes">自定义</button>
+     </div>
+     <div id="comic-custom-episodes" hidden>
+      <label for="comic-custom-count">输入集数（1–40 集）</label>
+      <div><input id="comic-custom-count" type="number" min="1" max="40" step="1" inputmode="numeric" disabled><button type="button" data-confirm-episodes>确定</button></div>
+     </div>
+    </fieldset>
+   </details><p id="drama-range" class="drama-range" aria-live="polite"></p>`;
+  }
+  return `<button type="button" class="comic-output-setting" data-comic-setting="${field}" aria-haspopup="dialog">${summary}</button>`;
  }).join('');
 }
 
@@ -32,18 +47,12 @@ function openComicSetting(trigger){
  const field=trigger.dataset.comicSetting;
  const {label,options,display}=comicOutputSettings[field];
  const draft=comicDraft;
- const custom=field==='episodes';
  const current=draft[field];
  const layer=cfModal('选择'+label,`
   <button type="button" class="comic-locale-close" aria-label="关闭">×</button>
-  <div class="comic-locale-options${custom?' comic-episode-options':''}" role="group" aria-label="${label}">
+  <div class="comic-locale-options" role="group" aria-label="${label}">
    ${options.map(value=>`<button type="button" data-setting-value="${value}" aria-pressed="${value===current}">${display?.[value]||value}</button>`).join('')}
-   ${custom?`<button type="button" data-custom-episodes aria-pressed="${!options.includes(current)}" aria-expanded="false" aria-controls="comic-custom-episodes">自定义</button>`:''}
-  </div>
-  ${custom?`<form id="comic-custom-episodes" hidden>
-   <label for="comic-custom-count">输入集数（1–40 集）</label>
-   <div><input id="comic-custom-count" type="number" min="1" max="40" step="1" inputmode="numeric" required><button type="submit">确定</button></div>
-  </form>`:''}`,'');
+  </div>`,'');
  layer.classList.add('comic-locale-layer');
  const close=()=>{
   layer.remove();
@@ -61,21 +70,6 @@ function openComicSetting(trigger){
  layer.querySelectorAll('[data-setting-value]').forEach(option=>{
   option.onclick=()=>select(option.dataset.settingValue);
  });
- if(custom){
-  const form=layer.querySelector('#comic-custom-episodes');
-  const input=form.querySelector('input');
-  const button=layer.querySelector('[data-custom-episodes]');
-  button.onclick=()=>{
-   form.hidden=false;
-   button.setAttribute('aria-expanded','true');
-   input.value=options.includes(current)?'':parseInt(current,10);
-   input.focus();
-  };
-  form.onsubmit=event=>{
-   event.preventDefault();
-   select(input.valueAsNumber+'集');
-  };
- }
  layer.onkeydown=event=>{
   if(event.key==='Escape'){event.preventDefault();close();}
   if(event.key!=='Tab')return;
@@ -85,6 +79,44 @@ function openComicSetting(trigger){
   if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  };
  layer.querySelector('[aria-pressed="true"]')?.focus();
+}
+
+function bindComicEpisodes(){
+ const setting=document.querySelector('.comic-episode-setting');
+ const presetButtons=setting.querySelectorAll('[data-episode-count]');
+ const customButton=setting.querySelector('[data-custom-episodes]');
+ const customPanel=setting.querySelector('#comic-custom-episodes');
+ const input=customPanel.querySelector('input');
+ const confirmButton=customPanel.querySelector('[data-confirm-episodes]');
+
+ function select(value){
+  comicDraft.episodes=value;
+  setting.querySelector('summary strong').textContent=value;
+  presetButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.episodeCount===value)));
+  customButton.setAttribute('aria-pressed',String(!comicOutputSettings.episodes.options.includes(value)));
+  customButton.setAttribute('aria-expanded','false');
+  customPanel.hidden=true;
+  input.disabled=true;
+  setting.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ presetButtons.forEach(button=>button.onclick=()=>select(button.dataset.episodeCount));
+ customButton.onclick=()=>{
+  customPanel.hidden=false;
+  customButton.setAttribute('aria-expanded','true');
+  input.disabled=false;
+  input.value=customButton.getAttribute('aria-pressed')==='true'?parseInt(comicDraft.episodes,10):'';
+  input.focus();
+ };
+ confirmButton.onclick=()=>{
+  if(!Number.isInteger(input.valueAsNumber)||!input.reportValidity())return;
+  select(input.valueAsNumber+'集');
+  customButton.focus();
+ };
+ input.onkeydown=event=>{
+  if(event.key!=='Enter')return;
+  event.preventDefault();
+  confirmButton.click();
+ };
 }
 
 function comicChoices(field,values){return `<div class="choice-group">${values.map(value=>`<button type="button" class="choice" data-field="${field}" data-value="${value}" aria-pressed="${comicDraft[field]===value}">${value}</button>`).join('')}</div>`;}
@@ -102,6 +134,7 @@ showcase.querySelectorAll('[data-comic-type]').forEach(tab=>tab.onclick=()=>{sho
 const name=document.querySelector('#comic-name'),description=document.querySelector('#comic-description');name.value=comicDraft.name;description.value=comicDraft.description;const update=()=>{comicDraft.name=name.value;comicDraft.description=description.value;document.querySelector('#comic-count').textContent=description.value.length;const submit=document.querySelector('#comic-submit');if(submit)submit.disabled=!description.value.trim()||(mode==='remake'&&remakeTemplate===null);};update();renderShowcaseCases(mode==='short'?'short':'comic');name.addEventListener('input',update);description.addEventListener('input',update);
 document.querySelector('#comic-inspire').onclick=()=>{if(description.value.trim()){description.focus();return;}description.value='一个看似普通的山村父亲，为了女儿参加村里的大力士比赛，却意外暴露了隐藏多年的身份。用温暖又幽默的方式讲述父女间的守护。';update();description.focus();};document.querySelector('#comic-clear').onclick=()=>{description.value='';update();description.focus();};
 document.querySelector('#comic-form').addEventListener('click',e=>{const style=e.target.closest('[data-style]'),choice=e.target.closest('[data-field]');if(style){comicDraft.style=style.dataset.style;document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',String(b===style)));}if(choice){const field=choice.dataset.field;comicDraft[field]=choice.dataset.value;document.querySelectorAll('[data-field="'+field+'"]').forEach(b=>b.setAttribute('aria-pressed',String(b===choice)));}});
+bindComicEpisodes();
 document.querySelectorAll('[data-comic-setting]').forEach(button=>{button.onclick=()=>openComicSetting(button);});
 document.querySelector('#comic-form').addEventListener('submit',e=>{e.preventDefault();if(!comicDraft.description.trim()||(mode==='remake'&&remakeTemplate===null))return;showComicGeneration();});}
 function showComicGeneration(){showSub(comicEntryMode==='short'?'生成短剧':'生成漫剧',`<div class="demo-generation"><span class="brandmark">${icon('film')}</span><h3>${comicEntryMode==='short'?'短剧':'漫剧'}生成状态</h3><p>这里将展示视频生成进度与结果。<br>当前未接入生成服务，未创建真实任务或扣费。</p><div class="demo-summary"><h4 class="config-title" id="generation-name"></h4><dl>${[['画面风格',comicDraft.style],['故事题材',comicDraft.genre],['生成模型',comicDraft.model],['画面比例',comicDraft.ratio],['制作集数',comicDraft.episodes]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div><button class="use" id="edit-comic">返回修改</button></div>`);comicDevice.classList.add('comic-mode');document.querySelector('#generation-name').textContent=comicDraft.name.trim()||'未命名漫剧';document.querySelector('#edit-comic').onclick=()=>openComic();document.querySelector('.subhead [data-back]').onclick=e=>{e.stopPropagation();openComic();};}
