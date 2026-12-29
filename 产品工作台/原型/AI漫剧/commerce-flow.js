@@ -231,7 +231,7 @@ openMy=function(category){
   media.id='my-'+key+'-panel';media.setAttribute('role','tabpanel');media.setAttribute('aria-labelledby','my-tab-'+key);media.innerHTML='<p class="cf-loading" role="status">正在读取作品…</p>';
   cfReady.then(()=>{if(view!==cfView||myWorkCategory!==key||!media.isConnected)return;const images=key==='image',tasks=[...cfState.tasks,...cfPreviewTasks].filter(t=>!!cfFeatures[t.key]?.image===images).sort((a,b)=>b.createdAt-a.createdAt);
    media.innerHTML=cfErrorUI()+(tasks.length
-    ?`<div class="cf-work-list ${images?'cf-work-grid':''}">${tasks.map(task=>cfWorkCard(task,coverFor(task),images)).join('')}</div>`
+    ?`<div class="cf-work-list cf-work-grid">${tasks.map(task=>cfWorkCard(task,coverFor(task),images)).join('')}</div>`
     :`<div class="my-empty"><p>${images?'还没有图文作品，开始制作第一张商品图吧':'还没有视频作品，开始制作第一条视频吧'}</p><button class="use" id="my-format-start">${images?'创作图文':'创作视频'}</button></div>`);
    media.querySelectorAll('[data-cf-task]').forEach(b=>b.onclick=()=>cfOpenTask(b.dataset.cfTask));media.querySelector('#my-format-start')?.addEventListener('click',()=>commerceEntry(images?'商品图':'视频带货',{source:{kind:'my'}}));
   });
