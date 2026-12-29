@@ -6,3 +6,5 @@
 .cf-examples-block{margin:0 0 14px}.cf-examples-heading{font-size:13px;font-weight:600;color:#51584b;margin:0 0 8px}.cf-examples-block .cf-examples{margin:0}
 /* 热门示例作为独立模块，标题与下方步骤卡片统一左对齐。 */
 .cf-examples-block{background:#fff;border:1px solid #eceae0;border-radius:16px;padding:14px 15px 12px;margin:0 0 13px;box-shadow:0 2px 8px rgba(72,69,50,.025)}.cf-examples-heading{margin:0 0 10px;font-size:14px;line-height:21px;color:#343a31}.cf-examples-block .cf-examples{margin:0 -2px;padding:0 2px 2px}
+
+.cf-setting-hint{margin:0 0 9px;color:#686e60;font-size:11px;line-height:1.5}
