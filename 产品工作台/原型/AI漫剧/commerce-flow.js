@@ -105,7 +105,7 @@ function cfOpenForm(key,source=cfSource){const d=cfState.drafts[key]||(cfState.d
  if(f.model)renderPortraits('#cf-models','model');
  if(f.person){renderPortraits('#cf-presets','person');const tabs=[...document.querySelectorAll('[data-cf-person-mode]')];const mode=(m,save=true)=>{d.personMode=m;document.querySelector('#cf-presets').hidden=m!=='preset';document.querySelector('#cf-asset-wrap').hidden=m!=='upload';tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cfPersonMode===m)));cfRefresh();if(save)cfSaveDraft();};tabs.forEach(b=>b.onclick=()=>mode(b.dataset.cfPersonMode));mode(d.personMode||(d.asset?'upload':'preset'),false);}
 
- document.querySelector('#cf-form').onsubmit=e=>{e.preventDefault();cfSubmit(d);};cfReviewForm();cfRefresh();cfSaveDraft();}
+ document.querySelector('#cf-form').onsubmit=e=>{e.preventDefault();cfSubmit(d);};cfStatePreviewPanel(document.querySelector('#cf-form'),key);cfReviewForm();cfRefresh();cfSaveDraft();}
 function cfRenderAsset(slot,d){const el=document.querySelector(`[data-cf-slot="${slot}"]`);if(!el)return;const file=d[slot],preview=el.querySelector('.cf-asset-preview');preview.replaceChildren();el.querySelector('.cf-upload').hidden=!!file;el.querySelector('.cf-asset-actions').hidden=!file;if(file){const media=document.createElement(slot==='reference'?'video':'img');media.src=cfURL(file);media.alt='已上传素材预览';if(slot==='reference'){media.controls=true;media.muted=true;media.playsInline=true;}preview.append(media);const info=document.createElement('small');info.textContent=file.name;preview.append(info);} }
 async function cfReadFile(file,slot,d){if(!file)return;const err=document.querySelector('#cf-error-'+slot),input=document.querySelector('#cf-file-'+slot),view=cfView;err.textContent='';const ref=slot==='reference';if(!(ref?['video/mp4','video/quicktime']:['image/jpeg','image/png','image/webp']).includes(file.type)||file.size>(ref?50:5)*1024*1024){err.textContent=ref?'请选择50MB以内的MP4或MOV视频。':'请选择5MB以内的JPG、PNG或WebP图片。';input.value='';return;}cfReading++;input.disabled=true;const actions=document.querySelectorAll(`[data-cf-slot="${slot}"] .cf-asset-actions button`);actions.forEach(b=>b.disabled=true);cfRefresh();try{const url=URL.createObjectURL(file);try{await new Promise((resolve,reject)=>{const media=document.createElement(ref?'video':'img');const timeout=setTimeout(()=>{media.removeAttribute('src');reject(Error('素材读取超时，请重试。'));},15000);const finish=(error)=>{clearTimeout(timeout);media.removeAttribute('src');error?reject(Error(error)):resolve();};if(ref){media.preload='metadata';media.muted=true;media.onloadedmetadata=()=>finish(!Number.isFinite(media.duration)||media.duration<3||media.duration>15?'参考视频时长需为3–15秒。':null);}else media.onload=()=>finish();media.onerror=()=>finish('素材读取失败，请更换文件后重试。');media.src=url;});}finally{URL.revokeObjectURL(url);}if(view!==cfView)return;d[slot]=file;cfRenderAsset(slot,d);cfSaveDraft();}catch(e){if(view===cfView)err.textContent=e.message;}finally{if(view===cfView){cfReading--;input.disabled=false;actions.forEach(b=>b.disabled=false);input.value='';cfRefresh();}}}
 function cfValid(d){const f=cfFeatures[d.key];return !!((f.person?(d.personMode==='upload'?d.asset:d.person!==null):d.asset)&&(!f.reference||d.reference)&&(!f.model||d.model!==null)&&(f.reference||d.text.trim()));}
@@ -115,10 +115,55 @@ function cfAI(d,f){if(!d.asset&&!(f.person&&d.person!==null)){cfFeedback('先上
 let cfSubmitMode='normal';
 async function cfSubmit(d){const existing=cfState.tasks.find(t=>t.id===d.taskId&&['running','unknown'].includes(t.status));if(existing){cfOpenTask(existing.id);return;}if(cfBusy||cfReading||!cfValid(d))return;if(!cfState.consent){const layer=cfModal('生成前请确认','<p>请确认你有权使用所上传的素材与内容。AI生成结果可能存在偏差，请检查后再发布。</p>','<button id="cf-consent-cancel">暂不生成</button><button id="cf-consent-agree">同意并生成</button>');layer.querySelector('#cf-consent-cancel').onclick=()=>layer.close();layer.querySelector('#cf-consent-agree').onclick=()=>{layer.close();cfState.consent=true;cfSubmit(d);};return;}
  cfBusy=true;cfRefresh();document.querySelector('#cf-form')?.setAttribute('inert','');const source=cfCurrent?.source;const oldTask=d.taskId;try{if(cfSubmitMode==='failed'){cfFeedback('提交未成功，尚未创建任务。输入已保留，请重试。');return;}const task={id:flowId(),key:d.key,title:d.template!==null?cfTemplates[d.template]?.name:cfFeatures[d.key].name+' · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),status:cfSubmitMode==='unknown'?'unknown':'running',input:structuredClone(d),createdAt:Date.now(),source};d.taskId=task.id;cfState.tasks.unshift(task);if(cfSubmitMode==='storage'||!await cfPersist()){cfState.tasks=cfState.tasks.filter(t=>t.id!==task.id);d.taskId=oldTask;cfFeedback('任务未能保存，尚未提交。输入仍在，请释放存储空间后重试。');return;}cfOpenTask(task.id);}finally{cfBusy=false;document.querySelector('#cf-form')?.removeAttribute('inert');cfRefresh();}}
-function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id);if(!t){openMy();return;}showSub(cfFeatures[t.key].name,`<section class="cf-task-state status-${t.status}"><span class="cf-task-symbol">${icon(t.status==='done'?'film':'spark')}</span><small>${cfStatus[t.status]}</small><h3>${flowEscape(t.title)}</h3><p>${{running:'正在制作，离开后可在“我的”查看进度。',unknown:'暂未获得最新结果，原任务已保留。请先查询状态。',failed:'本次生成未成功，素材与设置已保留。',done:'本次交互演示已完成，尚无实际生成文件。'}[t.status]}</p></section><section class="cf-task-summary"><h3>本次创作</h3><div id="cf-task-assets"></div><p>${flowEscape(t.input.text||'未填写补充要求')}</p><dl>${Object.entries(t.input.settings).filter(([k])=>!cfFeatures[t.key].image||k!=='duration').map(([k,v])=>`<div><dt>${cfSettingLabels[k]||flowEscape(k)}</dt><dd>${flowEscape(v)}</dd></div>`).join('')}</dl><small>任务 ${flowEscape(t.id.slice(0,8))}</small></section><p id="cf-task-feedback" class="cf-feedback" role="status"></p>`);comicDevice.classList.add('commerce-task-mode');setNav(3);cfSource=t.source;cfBack(openMy);
- const assets=document.querySelector('#cf-task-assets');for(const slot of ['asset','reference'])if(t.input[slot]){const media=document.createElement(slot==='reference'?'video':'img');media.src=cfURL(t.input[slot]);media.alt=slot==='asset'?'本次上传图片':'本次参考视频';if(slot==='reference'){media.controls=true;media.muted=true;media.playsInline=true;}assets.append(media);}if(t.key==='presenter'&&t.input.personMode!=='upload'&&t.input.person!==null)assets.insertAdjacentHTML('beforeend',`<img src="assets/commerce/portraits/${t.input.person}.jpg" alt="本次口播形象">`);
+const cfStatePreview=new URLSearchParams(location.search).get('review')==='states';
+const cfPreviewTasks=cfStatePreview?[
+ {key:'selling',title:'通勤包细节展示',art:'reference-bag.jpg'},
+ {key:'image',title:'香水商品图',art:'perfume.jpg'}
+].flatMap(({key,title,art})=>Object.keys(cfStatus).map(status=>({
+ id:'preview-'+key+'-'+status,key,status,title:'示例 · '+title,
+ createdAt:Date.now(),source:{kind:'my'},previewCover:'assets/commerce/'+art,
+ input:{...cfBlank(key),text:cfFeatures[key].sample}
+}))):[];
+
+function cfStatePreviewPanel(host,key='selling'){
+ if(!cfStatePreview)return;
+ const format=cfFeatures[key];
+ const previewKey=format.image?'image':'selling';
+ host.insertAdjacentHTML('afterbegin',`<section class="cf-state-preview" aria-label="原型状态预览">
+  <strong>原型状态预览</strong>
+  <p>点击查看任务状态或作品列表。示例仅用于评审。</p>
+  <div>${Object.entries(cfStatus).map(([status,label])=>`<button type="button" data-cf-preview-state="${status}">${label}</button>`).join('')}</div>
+  <div>${[['video','视频列表'],['image','图文列表'],['favorites','收藏列表']].map(([tab,label])=>`<button type="button" data-cf-preview-tab="${tab}">${label}</button>`).join('')}</div>
+ </section>`);
+ const panel=host.firstElementChild;
+ panel.querySelectorAll('[data-cf-preview-state]').forEach(button=>{
+  button.onclick=()=>cfOpenTask('preview-'+previewKey+'-'+button.dataset.cfPreviewState);
+ });
+ panel.querySelectorAll('[data-cf-preview-tab]').forEach(button=>{
+  button.onclick=()=>openMy(button.dataset.cfPreviewTab);
+ });
+}
+
+function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks.find(t=>t.id===id);if(!t){openMy();return;}showSub(cfFeatures[t.key].name,`<section class="cf-task-state status-${t.status}"><span class="cf-task-symbol">${icon(t.status==='done'?'film':'spark')}</span><small>${cfStatus[t.status]}</small><h3>${flowEscape(t.title)}</h3><p>${{running:'正在制作，离开后可在“我的”查看进度。',unknown:'暂未获得最新结果，原任务已保留。请先查询状态。',failed:'本次生成未成功，素材与设置已保留。',done:'本次交互演示已完成，尚无实际生成文件。'}[t.status]}</p></section><section class="cf-task-summary"><h3>本次创作</h3><div id="cf-task-assets"></div><p>${flowEscape(t.input.text||'未填写补充要求')}</p><dl>${Object.entries(t.input.settings).filter(([k])=>!cfFeatures[t.key].image||k!=='duration').map(([k,v])=>`<div><dt>${cfSettingLabels[k]||flowEscape(k)}</dt><dd>${flowEscape(v)}</dd></div>`).join('')}</dl><small>任务 ${flowEscape(t.id.slice(0,8))}</small></section><p id="cf-task-feedback" class="cf-feedback" role="status"></p>`);comicDevice.classList.add('commerce-task-mode');setNav(3);cfSource=t.source;
+ const myCategory=cfFeatures[t.key].image?'image':'video';
+ const openTaskList=()=>openMy(myCategory);
+ cfBack(openTaskList);
+ const assets=document.querySelector('#cf-task-assets');
+ if(t.previewCover){
+  const image=document.createElement('img');
+  image.src=t.previewCover;
+  image.alt='示例创作素材';
+  assets.append(image);
+ }
+ for(const slot of ['asset','reference'])if(t.input[slot]){const media=document.createElement(slot==='reference'?'video':'img');media.src=cfURL(t.input[slot]);media.alt=slot==='asset'?'本次上传图片':'本次参考视频';if(slot==='reference'){media.controls=true;media.muted=true;media.playsInline=true;}assets.append(media);}if(t.key==='presenter'&&t.input.personMode!=='upload'&&t.input.person!==null)assets.insertAdjacentHTML('beforeend',`<img src="assets/commerce/portraits/${t.input.person}.jpg" alt="本次口播形象">`);
  cfFooter(t.status==='failed'?'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-retry">调整后重试</button>':t.status==='done'?'<button class="cf-secondary" id="cf-new">再制作一个</button><button disabled>暂无文件可保存</button>':t.status==='unknown'?'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-query">查询原任务</button>':'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-explore">继续逛逛</button>');
- document.querySelector('#cf-my')?.addEventListener('click',openMy);document.querySelector('#cf-explore')?.addEventListener('click',()=>cfReturn(t.source));document.querySelector('#cf-query')?.addEventListener('click',()=>{document.querySelector('#cf-task-feedback').textContent='原任务已保留，暂未获得新的状态。';});document.querySelector('#cf-retry')?.addEventListener('click',()=>{cfState.drafts[t.key]={...structuredClone(t.input),id:flowId(),taskId:null,undo:null};cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});document.querySelector('#cf-new')?.addEventListener('click',()=>{cfState.drafts[t.key]=cfBlank(t.key);cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});cfReviewTask(id);}
+ document.querySelector('#cf-my')?.addEventListener('click',openTaskList);document.querySelector('#cf-explore')?.addEventListener('click',()=>t.previewCover?commerceEntry(cfFeatures[t.key].name):cfReturn(t.source));document.querySelector('#cf-query')?.addEventListener('click',()=>{document.querySelector('#cf-task-feedback').textContent='原任务已保留，暂未获得新的状态。';});document.querySelector('#cf-retry')?.addEventListener('click',()=>{if(t.previewCover){commerceEntry(cfFeatures[t.key].name);return;}cfState.drafts[t.key]={...structuredClone(t.input),id:flowId(),taskId:null,undo:null};cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});document.querySelector('#cf-new')?.addEventListener('click',()=>{if(t.previewCover){commerceEntry(cfFeatures[t.key].name);return;}cfState.drafts[t.key]=cfBlank(t.key);cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});if(t.previewCover){
+ const panelHost=document.createElement('div');
+ document.querySelector('.cf-task-state').before(panelHost);
+ cfStatePreviewPanel(panelHost,t.key);
+}else cfReviewTask(id);
+}
+
 function cfWorkCard(task,cover,images){
  const state=Object.hasOwn(cfStatus,task.status)?task.status:'unknown';
  const date=new Date(task.createdAt).toLocaleDateString('zh-CN');
@@ -149,6 +194,7 @@ openMy=function(category){
  const view=cfView;
  const covers=new Map();
  function coverFor(task){
+  if(task.previewCover)return task.previewCover;
   const asset=task.input?.asset;
   if(!(asset instanceof Blob)||!asset.type.startsWith('image/'))return '';
   if(!covers.has(task.id))covers.set(task.id,cfURL(asset));
@@ -159,7 +205,7 @@ openMy=function(category){
   drama.id='my-drama-panel';drama.hidden=key!=='drama';drama.setAttribute('role','tabpanel');drama.setAttribute('aria-labelledby','my-tab-drama');
   media.hidden=!['video','image'].includes(key);favorites.hidden=key!=='favorites';
   if(key==='favorites'){
-   const items=[...savedTemplates].filter(i=>Number.isInteger(i)&&templates[i]);favorites.setAttribute('role','tabpanel');favorites.setAttribute('aria-labelledby','my-tab-favorites');
+   const items=[...new Set([...savedTemplates,...(cfStatePreview?[0,1]:[])])].filter(i=>Number.isInteger(i)&&templates[i]);favorites.setAttribute('role','tabpanel');favorites.setAttribute('aria-labelledby','my-tab-favorites');
    favorites.innerHTML=items.length?`<div class="cf-favorite-list">${items.map(i=>{
     const template=templates[i];
     return `<article class="my-favorite-card">
@@ -183,7 +229,7 @@ openMy=function(category){
   }
   if(key==='drama')return;
   media.id='my-'+key+'-panel';media.setAttribute('role','tabpanel');media.setAttribute('aria-labelledby','my-tab-'+key);media.innerHTML='<p class="cf-loading" role="status">正在读取作品…</p>';
-  cfReady.then(()=>{if(view!==cfView||myWorkCategory!==key||!media.isConnected)return;const images=key==='image',tasks=cfState.tasks.filter(t=>!!cfFeatures[t.key]?.image===images).sort((a,b)=>b.createdAt-a.createdAt);
+  cfReady.then(()=>{if(view!==cfView||myWorkCategory!==key||!media.isConnected)return;const images=key==='image',tasks=[...cfState.tasks,...cfPreviewTasks].filter(t=>!!cfFeatures[t.key]?.image===images).sort((a,b)=>b.createdAt-a.createdAt);
    media.innerHTML=cfErrorUI()+(tasks.length
     ?`<div class="cf-work-list ${images?'cf-work-grid':''}">${tasks.map(task=>cfWorkCard(task,coverFor(task),images)).join('')}</div>`
     :`<div class="my-empty"><p>${images?'还没有图文作品，开始制作第一张商品图吧':'还没有视频作品，开始制作第一条视频吧'}</p><button class="use" id="my-format-start">${images?'创作图文':'创作视频'}</button></div>`);

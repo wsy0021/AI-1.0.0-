@@ -44,3 +44,11 @@
 .cf-favorite-tags small{margin:0;padding:2px 5px;border-radius:5px;background:#f3f1e8;color:#665d49}
 .cf-favorite-list .my-favorite-card>.use{margin-top:8px;padding:0 12px;background:#ffe58a;color:#5f4b20;border-radius:18px}
 .cf-work-open:focus-visible,.cf-favorite-list button:focus-visible{outline:2px solid #9b782f;outline-offset:-2px}
+
+.cf-state-preview{margin:0 0 12px;padding:12px;border:1px solid #ece2bf;border-radius:14px;background:#fffdf6}
+.cf-state-preview>strong{font-size:14px;color:#44351a}
+.cf-state-preview p{margin:5px 0 10px;color:#656456;font-size:11px;line-height:1.5}
+.cf-state-preview>div{display:flex;flex-wrap:wrap;gap:6px}
+.cf-state-preview>div+div{margin-top:8px}
+.cf-state-preview button{min-height:34px;padding:4px 9px;border:1px solid #e6ddbf;border-radius:9px;background:#fff;color:#5f4b20;font-size:11px}
+.cf-state-preview [data-cf-preview-tab]{background:#fff0b9;border-color:#fff0b9}
