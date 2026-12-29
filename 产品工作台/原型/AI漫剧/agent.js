@@ -56,6 +56,42 @@ function addNovelRank(documentCard,onApply){
  return rank;
 }
 
+const scriptTemplates=[
+ {title:'被退回的证词',genre:'悬疑',cover:'poster-2.jpg',seed:'一名夜班档案员收到一份三年前被退回的证词，署名竟然是自己。开场从同事催他销毁档案写起，结尾让证词里的人出现在门口。'},
+ {title:'山村里的大力士',genre:'喜剧',cover:'poster-3.jpg',seed:'一位力气惊人的山村爸爸想在女儿面前假装自己很普通，却被临时拉去参加村里的比赛。用父女对话推进误会，最后让女儿主动为爸爸解围。'},
+ {title:'小店的最后一单',genre:'都市',cover:'poster-3.jpg',seed:'一家即将关门的街边小店收到最后一份订单，顾客点的却是一道早已下架的菜。让店主和老顾客在备菜过程中说开多年的误会。'},
+ {title:'城门关上之前',genre:'古装',cover:'poster-2.jpg',seed:'一名年轻的抄书吏发现出城文书上写着自己的死期。他必须在关城门前找到落款的人，却发现对方就是唯一肯帮他的守门人。'}
+];
+
+function addScriptTemplates(editor,onApply){
+ editor.insertAdjacentHTML('beforebegin',`<section class="script-templates" aria-labelledby="script-templates-title">
+  <h3 id="script-templates-title">剧本模板</h3>
+  <div class="script-template-filters" role="group" aria-label="剧本模板题材">
+   ${['全部',...scriptTemplates.map(template=>template.genre)].map(genre=>`<button type="button" data-script-genre="${genre}" aria-pressed="${genre==='全部'}">${genre}</button>`).join('')}
+  </div>
+  <div class="script-template-grid">
+   ${scriptTemplates.map((template,index)=>`<article class="script-template-card" data-template-genre="${template.genre}">
+    <h4><img src="assets/${template.cover}" alt="" loading="lazy">${template.title}</h4>
+    <p>${template.seed}</p>
+    <button type="button" data-apply-script="${index}" aria-label="用这个方向：${template.title}">用这个方向 <span aria-hidden="true">→</span></button>
+   </article>`).join('')}
+  </div>
+ </section>`);
+ const panel=editor.previousElementSibling;
+ const filters=panel.querySelectorAll('[data-script-genre]');
+ const cards=panel.querySelectorAll('[data-template-genre]');
+ filters.forEach(button=>button.onclick=()=>{
+  filters.forEach(filter=>filter.setAttribute('aria-pressed',String(filter===button)));
+  cards.forEach(card=>{
+   card.hidden=button.dataset.scriptGenre!=='全部'&&card.dataset.templateGenre!==button.dataset.scriptGenre;
+  });
+ });
+ panel.querySelectorAll('[data-apply-script]').forEach(button=>{
+  button.onclick=()=>onApply(scriptTemplates[Number(button.dataset.applyScript)]);
+ });
+ return panel;
+}
+
 function openAgent(kind=agentTab){if(!writingDrafts[kind])kind='script';agentTab=kind;const draft=writingDrafts[kind],isScript=kind==='script';draft.genre??='都市';draft.tone??='通用';showSub('智能体创作',`<section class="writing-directions" aria-labelledby="writing-direction-title"><header><h3 id="writing-direction-title">创作方向</h3></header><div class="direction-chips" aria-label="故事题材">${writingGenres.map(v=>`<button type="button" data-direction-genre="${v}" aria-pressed="${draft.genre===v}">${v}</button>`).join('')}</div></section><section class="writing-document"><header><h3>${isScript?'剧本文稿':'小说文稿'}</h3><span id="writing-save-status" role="status"></span></header><label class="sr-label" for="writing-title">文稿名称</label><input id="writing-title" maxlength="80" placeholder="给${isScript?'剧本':'小说'}起个名字"><label class="sr-label" for="writing-text">文稿内容</label><textarea id="writing-text" placeholder="对话产出的文稿将在这里整理；也可以粘贴或直接编辑已有内容。"></textarea><footer><span>整理好内容，随时保存</span><button id="writing-save">保存${isScript?'剧本':'小说'}</button></footer></section>`);
 setNav(2);comicDevice.classList.add('agent-mode','writing-mode');document.querySelector('.subhead').insertAdjacentHTML('beforeend','<button type="button" class="agent-records" id="agent-records">创作记录</button>');document.querySelector('.subhead').insertAdjacentHTML('afterend','<section class="agent-hero"><h1>AI漫剧 · 智能创作助手</h1><p>一句话，生成你的剧本与小说</p></section>');document.querySelector('.agent-hero').insertAdjacentHTML('afterend',`<div class="agent-tabs" role="tablist" aria-label="文字创作功能">${Object.entries(writingLabels).map(([key,label])=>`<button type="button" role="tab" data-writing-tab="${key}" aria-selected="${kind===key}" tabindex="${kind===key?0:-1}">${label}</button>`).join('')}</div>`);
 const title=document.querySelector('#writing-title'),text=document.querySelector('#writing-text');title.value=draft.title;text.value=draft.text;
@@ -66,7 +102,8 @@ let promptPage=0;const promptBox=document.createElement('div');promptBox.classNa
 function renderPromptIdeas(){promptBox.replaceChildren();const list=document.createElement('div');list.className='writing-prompt-list';for(let offset=0;offset<3;offset++){const idea=promptIdeas[(promptPage*3+offset)%promptIdeas.length];const button=document.createElement('button');button.type='button';button.textContent=idea;button.onclick=()=>{text.value=text.value.trim()?text.value+'\n\n'+idea:idea;edit();text.focus();};list.append(button);}const refresh=document.createElement('button');refresh.type='button';refresh.className='writing-prompt-refresh';refresh.textContent='↻';refresh.setAttribute('aria-label','换一换创作灵感');refresh.onclick=()=>{promptPage=(promptPage+1)%2;renderPromptIdeas();};promptBox.append(list,refresh);}
 renderPromptIdeas();
 const edit=()=>{draft.title=title.value;draft.text=text.value;document.querySelector('#writing-save-status').textContent='未保存';document.querySelector('#writing-save').disabled=!text.value.trim();document.querySelector('#writing-ai').disabled=!text.value.trim();document.querySelector('#writing-char-count').textContent=text.value.length+' 字';};
-const novelRank=isScript?null:addNovelRank(documentCard,template=>{
+const addTemplates=isScript?addScriptTemplates:addNovelRank;
+const templatePanel=addTemplates(documentCard,template=>{
  if(!title.value.trim())title.value=template.title;
  text.value=text.value.trim()?text.value+'\n\n'+template.seed:template.seed;
  draft.genre=template.genre;
@@ -81,7 +118,7 @@ renderMessages();
 function renderDirection(){document.querySelectorAll('[data-direction-genre]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.directionGenre===draft.genre)));}
 renderDirection();document.querySelectorAll('[data-direction-genre]').forEach(b=>b.onclick=()=>{draft.genre=b.dataset.directionGenre;renderDirection();});
 function buildWritingDraft(seed){const clean=seed.trim();if(isScript)return `【剧本初稿 · ${draft.genre}】\n\n【开场】${clean}。主角在一个看似平常的时刻，发现事情正在偏离原本的轨道。\n\n【冲突】一个无法回避的选择摆在主角面前，身边的人给出相反的建议，原本的目标因此变得更加困难。\n\n【转折】主角发现关键线索与自己一直相信的答案有关，决定主动走进冲突。\n\n【结尾】当真相即将浮出水面，新的线索再次出现，为下一场行动留下悬念。`;return `《${title.value.trim()||'未命名小说'}》\n\n第一章  意外发生\n\n${clean}。故事从一个普通日子开始，主角原本只想解决眼前的小事，却在细节中察觉到不寻常的变化。\n\n那件被忽略的线索，让他不得不重新判断身边的人和即将面对的选择。随着真相逐渐靠近，平静的生活也被推向新的方向。\n\n【本章悬念】主角发现线索背后还有另一个人。`;}
-function writingGenerate(){const seed=text.value.trim();if(!seed||!document.querySelector('#writing-ai').isConnected||writingGenerationCancel)return;const button=document.querySelector('#writing-ai');draft.title=title.value;draft.text=seed;if(novelRank)novelRank.inert=true;text.hidden=true;promptBox.hidden=true;text.insertAdjacentHTML('beforebegin',`<section class="writing-generation-state" id="writing-generation-state" role="status" aria-live="polite"><span class="writing-generation-spinner" aria-hidden="true"></span><strong>正在生成${isScript?'剧本':'小说'}</strong><p id="writing-generation-step">正在梳理创作方向…</p><ol><li aria-current="step">梳理创意</li><li>组织结构</li><li>整理初稿</li></ol><small>生成后可继续修改 · 原型交互演示</small><button type="button" id="writing-generation-cancel">取消生成</button></section>`);button.disabled=true;button.textContent='正在生成…';const panel=document.querySelector('#writing-generation-state'),step=panel.querySelector('#writing-generation-step'),steps=[...panel.querySelectorAll('li')],messages=['正在梳理创作方向…','正在组织故事结构…','正在整理可编辑初稿…'];let index=0;const interval=setInterval(()=>{index=Math.min(index+1,2);step.textContent=messages[index];steps.forEach((item,i)=>{item.toggleAttribute('data-done',i<index);if(i===index)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');});},800);const finish=setTimeout(()=>{clearInterval(interval);if(!panel.isConnected)return;panel.remove();if(novelRank)novelRank.inert=false;text.hidden=false;promptBox.hidden=false;const output=buildWritingDraft(seed);text.value=output;draft.text=output;if(!title.value.trim())title.value=seed.replace(/[。！？,.，、].*$/,'').slice(0,30)||(isScript?'未命名剧本':'未命名小说');draft.title=title.value;edit();button.disabled=false;button.textContent='重新生成'+(isScript?'剧本':'小说')+' →';writingGenerationCancel=null;},2600);writingGenerationCancel=()=>{clearInterval(interval);clearTimeout(finish);if(panel.isConnected){panel.remove();if(novelRank)novelRank.inert=false;text.hidden=false;promptBox.hidden=false;text.value=seed;draft.text=seed;}button.disabled=false;button.textContent=draft.text?((draft.text===seed?'生成':'重新生成')+(isScript?'剧本':'小说')+' →'):'生成'+(isScript?'剧本':'小说')+' →';writingGenerationCancel=null;};panel.querySelector('#writing-generation-cancel').onclick=()=>writingGenerationCancel?.();}
+function writingGenerate(){const seed=text.value.trim();if(!seed||!document.querySelector('#writing-ai').isConnected||writingGenerationCancel)return;const button=document.querySelector('#writing-ai');draft.title=title.value;draft.text=seed;templatePanel.inert=true;text.hidden=true;promptBox.hidden=true;text.insertAdjacentHTML('beforebegin',`<section class="writing-generation-state" id="writing-generation-state" role="status" aria-live="polite"><span class="writing-generation-spinner" aria-hidden="true"></span><strong>正在生成${isScript?'剧本':'小说'}</strong><p id="writing-generation-step">正在梳理创作方向…</p><ol><li aria-current="step">梳理创意</li><li>组织结构</li><li>整理初稿</li></ol><small>生成后可继续修改 · 原型交互演示</small><button type="button" id="writing-generation-cancel">取消生成</button></section>`);button.disabled=true;button.textContent='正在生成…';const panel=document.querySelector('#writing-generation-state'),step=panel.querySelector('#writing-generation-step'),steps=[...panel.querySelectorAll('li')],messages=['正在梳理创作方向…','正在组织故事结构…','正在整理可编辑初稿…'];let index=0;const interval=setInterval(()=>{index=Math.min(index+1,2);step.textContent=messages[index];steps.forEach((item,i)=>{item.toggleAttribute('data-done',i<index);if(i===index)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');});},800);const finish=setTimeout(()=>{clearInterval(interval);if(!panel.isConnected)return;panel.remove();templatePanel.inert=false;text.hidden=false;promptBox.hidden=false;const output=buildWritingDraft(seed);text.value=output;draft.text=output;if(!title.value.trim())title.value=seed.replace(/[。！？,.，、].*$/,'').slice(0,30)||(isScript?'未命名剧本':'未命名小说');draft.title=title.value;edit();button.disabled=false;button.textContent='重新生成'+(isScript?'剧本':'小说')+' →';writingGenerationCancel=null;},2600);writingGenerationCancel=()=>{clearInterval(interval);clearTimeout(finish);if(panel.isConnected){panel.remove();templatePanel.inert=false;text.hidden=false;promptBox.hidden=false;text.value=seed;draft.text=seed;}button.disabled=false;button.textContent=draft.text?((draft.text===seed?'生成':'重新生成')+(isScript?'剧本':'小说')+' →'):'生成'+(isScript?'剧本':'小说')+' →';writingGenerationCancel=null;};panel.querySelector('#writing-generation-cancel').onclick=()=>writingGenerationCancel?.();}
 document.querySelector('#writing-ai').onclick=writingGenerate;
 document.querySelector('#writing-save').onclick=()=>{if(!text.value.trim())return;const record={id:draft.id||Date.now().toString()+kind,kind,title:title.value.trim()||(isScript?'未命名剧本':'未命名小说'),text:text.value,genre:draft.genre,tone:draft.tone,updatedAt:Date.now()};const next=writingSaved.filter(item=>item.id!==record.id);next.unshift(record);try{localStorage.setItem('comic-writing-drafts',JSON.stringify(next));writingSaved=next;draft.id=record.id;draft.title=record.title;title.value=record.title;document.querySelector('#writing-save-status').textContent='已保存到创作记录';}catch{document.querySelector('#writing-save-status').textContent='保存失败，请重试';}};
 document.querySelector('#agent-records').onclick=openWritingRecords;document.querySelectorAll('[data-writing-tab]').forEach(button=>button.onclick=()=>openAgent(button.dataset.writingTab));document.querySelector('.agent-tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const next=kind==='script'?'novel':'script';openAgent(next);document.querySelector('[data-writing-tab="'+next+'"]').focus();});}
