@@ -107,6 +107,24 @@ function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id);if(!t){openMy()
  const assets=document.querySelector('#cf-task-assets');for(const slot of ['asset','reference'])if(t.input[slot]){const media=document.createElement(slot==='reference'?'video':'img');media.src=cfURL(t.input[slot]);media.alt=slot==='asset'?'本次上传图片':'本次参考视频';if(slot==='reference'){media.controls=true;media.muted=true;media.playsInline=true;}assets.append(media);}if(t.key==='presenter'&&t.input.personMode!=='upload'&&t.input.person!==null)assets.insertAdjacentHTML('beforeend',`<img src="assets/commerce/portraits/${t.input.person}.jpg" alt="本次口播形象">`);
  cfFooter(t.status==='failed'?'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-retry">调整后重试</button>':t.status==='done'?'<button class="cf-secondary" id="cf-new">再制作一个</button><button disabled>暂无文件可保存</button>':t.status==='unknown'?'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-query">查询原任务</button>':'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-explore">继续逛逛</button>');
  document.querySelector('#cf-my')?.addEventListener('click',openMy);document.querySelector('#cf-explore')?.addEventListener('click',()=>cfReturn(t.source));document.querySelector('#cf-query')?.addEventListener('click',()=>{document.querySelector('#cf-task-feedback').textContent='原任务已保留，暂未获得新的状态。';});document.querySelector('#cf-retry')?.addEventListener('click',()=>{cfState.drafts[t.key]={...structuredClone(t.input),id:flowId(),taskId:null,undo:null};cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});document.querySelector('#cf-new')?.addEventListener('click',()=>{cfState.drafts[t.key]=cfBlank(t.key);cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});cfReviewTask(id);}
+function cfWorkCard(task,cover,images){
+ const state=Object.hasOwn(cfStatus,task.status)?task.status:'unknown';
+ const date=new Date(task.createdAt).toLocaleDateString('zh-CN');
+ return `<article class="cf-work-card" data-work-status="${state}">
+  <button type="button" class="cf-work-open" data-cf-task="${flowEscape(task.id)}">
+   <span class="cf-work-cover">
+    ${cover?`<img src="${flowEscape(cover)}" alt="" loading="lazy"><small>创作素材</small>`:icon(images?'grid':'film')}
+   </span>
+   <span class="cf-work-info">
+    <strong>${flowEscape(task.title||'未命名作品')}</strong>
+    <small>${flowEscape(cfFeatures[task.key]?.name||'创作作品')} · ${date}</small>
+    <span class="cf-work-status">${cfStatus[state]}</span>
+   </span>
+   <span class="cf-work-arrow" aria-hidden="true">›</span>
+  </button>
+ </article>`;
+}
+
 const cfBaseMy=openMy;
 let myWorkCategory='drama';
 openMy=function(category){
@@ -117,19 +135,46 @@ openMy=function(category){
  const media=document.createElement('section');media.className='my-task-section cf-my-section';host.append(media);
  const favorites=document.createElement('section');favorites.id='my-favorites-panel';favorites.className='my-task-section my-favorites';host.append(favorites);
  const view=cfView;
+ const covers=new Map();
+ function coverFor(task){
+  const asset=task.input?.asset;
+  if(!(asset instanceof Blob)||!asset.type.startsWith('image/'))return '';
+  if(!covers.has(task.id))covers.set(task.id,cfURL(asset));
+  return covers.get(task.id);
+ }
  function render(){
   const key=myWorkCategory;tabs.querySelectorAll('button').forEach(b=>{const active=b.dataset.myCategory===key;b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;});
   drama.id='my-drama-panel';drama.hidden=key!=='drama';drama.setAttribute('role','tabpanel');drama.setAttribute('aria-labelledby','my-tab-drama');
   media.hidden=!['video','image'].includes(key);favorites.hidden=key!=='favorites';
   if(key==='favorites'){
    const items=[...savedTemplates].filter(i=>Number.isInteger(i)&&templates[i]);favorites.setAttribute('role','tabpanel');favorites.setAttribute('aria-labelledby','my-tab-favorites');
-   favorites.innerHTML=items.length?items.map(i=>{const t=templates[i];return `<article class="my-favorite-card"><button class="my-favorite-preview" data-my-favorite="${i}"><img src="assets/${t.art}" alt=""><span><strong>${flowEscape(t.name)}</strong><small>${t.tags.map(flowEscape).join(' · ')}</small><p>${flowEscape(t.plot)}</p></span></button><button class="use" data-template="${i}">一键复刻</button></article>`;}).join(''):'<div class="my-empty"><p>收藏喜欢的模板，随时回来创作</p><button class="use" id="my-find-favorites">去找灵感</button></div>';
-   favorites.querySelectorAll('[data-my-favorite]').forEach(b=>b.onclick=()=>{openTemplateDetail(Number(b.dataset.myFavorite));const back=document.querySelector('.subhead [data-back]');back.onclick=e=>{e.stopPropagation();openMy('favorites');};});favorites.querySelector('#my-find-favorites')?.addEventListener('click',()=>openInspiration());return;
+   favorites.innerHTML=items.length?`<div class="cf-favorite-list">${items.map(i=>{
+    const template=templates[i];
+    return `<article class="my-favorite-card">
+     <button type="button" class="my-favorite-preview" data-my-favorite="${i}" aria-label="预览${flowEscape(template.name)}">
+      <img src="assets/${template.art}" alt="" loading="lazy">
+      <span><strong>${flowEscape(template.name)}</strong>
+       <span class="cf-favorite-tags">${template.tags.map(tag=>`<small>${flowEscape(tag)}</small>`).join('')}</span>
+       <p>${flowEscape(template.plot)}</p>
+      </span>
+     </button>
+     <button type="button" class="use" data-template="${i}">一键复刻 <span aria-hidden="true">→</span></button>
+    </article>`;
+   }).join('')}</div>`:'<div class="my-empty"><p>收藏喜欢的模板，随时回来创作</p><button class="use" id="my-find-favorites">去找灵感</button></div>';
+   favorites.querySelectorAll('[data-my-favorite]').forEach(b=>b.onclick=()=>{openTemplateDetail(Number(b.dataset.myFavorite));const back=document.querySelector('.subhead [data-back]');back.onclick=e=>{e.stopPropagation();openMy('favorites');};});favorites.querySelectorAll('[data-template]').forEach(button=>button.addEventListener('click',event=>{
+    event.stopPropagation();
+    creation('template',Number(button.dataset.template));
+    const back=document.querySelector('#sub [data-back]');
+    if(back)back.onclick=event=>{event.stopPropagation();openMy('favorites');};
+   }));
+   favorites.querySelector('#my-find-favorites')?.addEventListener('click',()=>openInspiration());return;
   }
   if(key==='drama')return;
   media.id='my-'+key+'-panel';media.setAttribute('role','tabpanel');media.setAttribute('aria-labelledby','my-tab-'+key);media.innerHTML='<p class="cf-loading" role="status">正在读取作品…</p>';
   cfReady.then(()=>{if(view!==cfView||myWorkCategory!==key||!media.isConnected)return;const images=key==='image',tasks=cfState.tasks.filter(t=>!!cfFeatures[t.key]?.image===images).sort((a,b)=>b.createdAt-a.createdAt);
-   media.innerHTML=cfErrorUI()+(tasks.length?tasks.map(t=>`<button class="my-task" data-cf-task="${t.id}"><span class="my-task-art">${icon(images?'grid':'film')}</span><span class="my-task-info"><strong>${flowEscape(t.title)}</strong><small>${flowEscape(cfFeatures[t.key]?.name||'创作作品')} · ${new Date(t.createdAt).toLocaleDateString('zh-CN')}</small></span><span class="my-task-state state-${t.status}">${cfStatus[t.status]}</span></button>`).join(''):`<div class="my-empty"><p>${images?'还没有图文作品，开始制作第一张商品图吧':'还没有视频作品，开始制作第一条视频吧'}</p><button class="use" id="my-format-start">${images?'创作图文':'创作视频'}</button></div>`);
+   media.innerHTML=cfErrorUI()+(tasks.length
+    ?`<div class="cf-work-list ${images?'cf-work-grid':''}">${tasks.map(task=>cfWorkCard(task,coverFor(task),images)).join('')}</div>`
+    :`<div class="my-empty"><p>${images?'还没有图文作品，开始制作第一张商品图吧':'还没有视频作品，开始制作第一条视频吧'}</p><button class="use" id="my-format-start">${images?'创作图文':'创作视频'}</button></div>`);
    media.querySelectorAll('[data-cf-task]').forEach(b=>b.onclick=()=>cfOpenTask(b.dataset.cfTask));media.querySelector('#my-format-start')?.addEventListener('click',()=>commerceEntry(images?'商品图':'视频带货',{source:{kind:'my'}}));
   });
  }
