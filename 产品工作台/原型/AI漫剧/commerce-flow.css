@@ -52,3 +52,11 @@
 .cf-state-preview>div+div{margin-top:8px}
 .cf-state-preview button{min-height:34px;padding:4px 9px;border:1px solid #e6ddbf;border-radius:9px;background:#fff;color:#5f4b20;font-size:11px}
 .cf-state-preview [data-cf-preview-tab]{background:#fff0b9;border-color:#fff0b9}
+
+.workspace:has(>.cf-state-preview){gap:24px}
+.workspace:has(>.cf-state-preview)>.review{display:none}
+.workspace>.cf-state-preview{width:248px;flex:0 0 248px;margin:0;align-self:center}
+@media(max-width:760px){
+ .workspace:has(>.cf-state-preview){display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:12px}
+ .workspace>.cf-state-preview{order:-1;width:min(calc(100% - 24px),402px);flex:0 0 auto}
+}
