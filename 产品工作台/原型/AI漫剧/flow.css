@@ -16,3 +16,11 @@
 .flow-footer.drama-manage-footer{grid-template-columns:1.45fr .8fr}.flow-footer.drama-manage-footer #drama-batch-download{min-width:0}.flow-footer.drama-manage-footer #drama-batch-delete{min-width:0}
 
 .output-settings>.drama-range{display:block;float:none;text-align:left;margin:-1px 0 0;padding:9px 2px 12px;border-top:1px solid #f0f0e8;font-size:10px;line-height:1.5;color:#999f8b}
+
+.drama-collection-copy .drama-collection-status{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:6px;background:#fff2ca;color:#785b26;font-weight:650}
+.drama-collection-status::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+[data-collection-status="done"] .drama-collection-status{background:#e9f2e7;color:#355b3a}
+[data-collection-status="done"] .drama-continue{background:#ffe58a;color:#5f4b20}
+[data-collection-status="failed"] .drama-collection-status{background:#faeae5;color:#954635}
+[data-collection-status="failed"] .drama-continue{background:#fff0e9;color:#853f2f}
+[data-collection-status="unknown"] .drama-collection-status{background:#eeeee8;color:#575b4e}
