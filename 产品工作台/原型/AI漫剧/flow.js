@@ -15,16 +15,35 @@ openComic=function(mode=comicEntryMode){baseDramaOpen(mode);const context=dramaC
 const title=document.querySelector('#comic-name'),script=document.querySelector('#comic-description'),form=document.querySelector('#comic-form'),submit=document.querySelector('#comic-submit');
 document.querySelector('label[for="comic-description"]').textContent='创意剧本';title.required=true;script.maxLength=2000;document.querySelector('#comic-count').nextSibling.textContent=' / 2000';title.placeholder=mode==='short'?'请输入短剧标题':'请输入漫剧标题';script.placeholder='写下本次剧情、人物和冲突，也可以根据标题使用 AI 帮写…';
 if(locked){title.readOnly=true;title.classList.add('drama-locked');document.querySelector('.subhead h2').textContent=isRetry?'再次创作 · 第'+context.episodeNumber+'集':'继续创作';}
-// 集数与生成范围。
-const episodeGroup=document.querySelector('[data-field="episodes"]').closest('.choice-group');episodeGroup.innerHTML=['1集','2集','3集','4集','5集','10集','20集','30集','40集'].map(v=>`<button type="button" class="choice" data-field="episodes" data-value="${v}" aria-pressed="${comicDraft.episodes===v}">${v}</button>`).join('')+'<button type="button" class="choice" id="drama-custom-toggle">自定义</button><input id="drama-custom-count" class="drama-custom-count" type="number" min="1" max="40" step="1" inputmode="numeric" aria-label="自定义生成集数" placeholder="1—40集" hidden>';
-const range=document.createElement('span');range.id='drama-range';range.className='drama-range';episodeGroup.closest('.output-setting').after(range);const custom=document.querySelector('#drama-custom-count');let customActive=false;
-function count(){return customActive?Number(custom.value):parseInt(comicDraft.episodes);}
-function refresh(){let n=count();const valid=Number.isInteger(n)&&n>=1&&n<=40;const start=isRetry?context.episodeNumber:collection?Math.max(0,...collection.episodes.map(e=>e.number))+1:1;range.textContent=valid?'制作集数：'+n+'集 · '+(n===1?'生成第'+start+'集':'生成第'+start+'—'+(start+n-1)+'集'):'请输入1—40集整数';submit.disabled=!title.value.trim()||!script.value.trim()||!valid||(mode==='remake'&&remakeTemplate===null);if(valid)comicDraft.episodes=n+'集';document.querySelector('#comic-count').textContent=script.value.length;}
-form.addEventListener('input',refresh);form.addEventListener('click',()=>queueMicrotask(refresh));document.querySelector('#drama-custom-toggle').onclick=()=>{customActive=true;custom.hidden=false;episodeGroup.querySelectorAll('.choice').forEach(b=>b.setAttribute('aria-pressed',String(b.id==='drama-custom-toggle')));custom.focus();refresh();};custom.oninput=refresh;episodeGroup.querySelectorAll('[data-field="episodes"]').forEach(b=>b.addEventListener('click',()=>{customActive=false;custom.hidden=true;comicDraft.episodes=b.dataset.value;refresh();}));
-if(!['1集','2集','3集','4集','5集','10集','20集','30集','40集'].includes(comicDraft.episodes)){customActive=true;custom.hidden=false;custom.value=parseInt(comicDraft.episodes)||1;}
-if(isRetry){comicDraft.episodes='1集';customActive=false;custom.hidden=true;episodeGroup.querySelectorAll('button,input').forEach(el=>el.disabled=true);}
-// 续创与重做锁定剧名、画风及参数；题材与叙事风格仍保留原产品配置。
-if(locked){document.querySelectorAll('[data-style],[data-field="ratio"],[data-field="duration"],[data-field="model"],[data-comic-locale]').forEach(el=>{el.disabled=true;el.classList.add('drama-locked');});const hint=document.createElement('p');hint.className='drama-lock-note';hint.textContent=isRetry?'本次仅重做当前集，沿用原剧名、画风和成片参数。':'续集沿用本剧的剧名、画风和成片参数。';form.prepend(hint);document.querySelector('.remake-picker')?.remove();}
+// 集数和生成范围随已确认的设置更新。
+const range=form.querySelector('#drama-range');
+const episodeSetting=form.querySelector('[data-comic-setting="episodes"]');
+if(isRetry){
+ comicDraft.episodes='1集';
+ episodeSetting.querySelector('strong').textContent='1集';
+ episodeSetting.disabled=true;
+}
+function refresh(){
+ const count=parseInt(comicDraft.episodes,10);
+ const start=isRetry?context.episodeNumber:collection?Math.max(0,...collection.episodes.map(e=>e.number))+1:1;
+ range.textContent=count===1?'生成第'+start+'集':'生成第'+start+'—'+(start+count-1)+'集';
+ submit.disabled=!title.value.trim()||!script.value.trim()||(mode==='remake'&&remakeTemplate===null);
+ document.querySelector('#comic-count').textContent=script.value.length;
+}
+form.addEventListener('input',refresh);
+form.addEventListener('change',refresh);
+form.addEventListener('click',()=>queueMicrotask(refresh));
+if(locked){
+ form.querySelectorAll('[data-style],[data-comic-setting]:not([data-comic-setting="episodes"])').forEach(element=>{
+  element.disabled=true;
+  element.classList.add('drama-locked');
+ });
+ const hint=document.createElement('p');
+ hint.className='drama-lock-note';
+ hint.textContent=isRetry?'本次仅重做当前集，沿用原剧名、画风和成片参数。':'续集沿用本剧的剧名、画风和成片参数。';
+ form.prepend(hint);
+ document.querySelector('.remake-picker')?.remove();
+}
 // 选用模板时带入标题与创意剧本；覆盖编辑内容先确认。
 document.querySelectorAll('[data-remake-template]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.remakeTemplate),t=templates[i];if((title.value.trim()||script.value.trim())&&(title.value!==t.name.slice(0,30)||script.value!==t.plot)&&!confirm('套用此模板会替换当前标题和创意剧本，其他设置保留。是否继续？'))return;remakeTemplate=i;title.value=t.name.slice(0,30);script.value=t.plot;comicDraft.name=title.value;comicDraft.description=script.value;document.querySelectorAll('[data-remake-template]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));refresh();});
 const helper=document.querySelector('#comic-inspire');helper.textContent='✧ AI帮写';helper.onclick=()=>{if(!title.value.trim()){dramaNotify('请先输入标题');title.focus();return;}const layer=document.createElement('div');layer.id='drama-ai-layer';layer.className='drama-ai-layer';layer.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="drama-ai-title"><h3 id="drama-ai-title">AI帮写预览</h3><p>当前为离线示例，采用后填入标题与剧本；未接AI服务。</p><input id="drama-ai-name" maxlength="30" aria-label="示例标题"><textarea id="drama-ai-script" aria-label="示例剧本"></textarea><div><button id="drama-ai-cancel">取消</button><button id="drama-ai-adopt">采用</button></div></section>';comicDevice.append(layer);const aiName=layer.querySelector('input'),aiScript=layer.querySelector('textarea');aiName.value=title.value.trim();aiScript.value='【开场】主角为完成一个重要约定来到陌生地点，却遇到意料之外的阻碍。\n【冲突】一条关键线索让主角重新审视身边的人。\n【结尾】正当答案即将揭晓，一位神秘来客推开了门。';if(locked)aiName.readOnly=true;const close=()=>{layer.remove();helper.focus();};layer.querySelector('#drama-ai-cancel').onclick=close;layer.querySelector('#drama-ai-adopt').onclick=()=>{if(!aiName.value.trim()||!aiScript.value.trim())return;if(!locked)title.value=aiName.value.trim();script.value=aiScript.value.slice(0,2000);comicDraft.name=title.value;comicDraft.description=script.value;close();refresh();};layer.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const els=[...layer.querySelectorAll('input,textarea,button')],first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});aiScript.focus();};
