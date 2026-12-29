@@ -88,7 +88,7 @@ function dramaCollectionCard(collection,preview=false){
    action=failed.length===1?'调整后重试':'查看失败分集';
    target=failed.length===1?'retry':'open';
   }else if(episodes.length&&completed===episodes.length){
-   state='done';label='生成完成';action='查看作品';target='open';
+   state='done';label='生成完成';
   }
  }
  const id=flowEscape(collection.id);
