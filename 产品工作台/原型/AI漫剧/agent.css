@@ -63,13 +63,6 @@
 .novel-rank-copy strong{color:#34392f;font-size:12px;font-weight:650}
 .novel-rank-copy small{margin-top:3px;color:#706754;font-size:10px}
 
-.script-templates{
- margin:0 0 14px;
- padding:12px;
- border:1px solid #ebe3cf;
- border-radius:17px;
- background:linear-gradient(145deg,#fff8e8,#f6f3ea);
-}
 .script-templates h3{margin:0 0 9px;font-size:15px;color:#34392f}
 .script-template-filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:9px}
 .script-template-filters button{flex:none;border:1px solid #e9e6db;border-radius:16px;background:#fff;color:#5e6459;min-height:32px;padding:0 10px;font-size:11px}
@@ -82,3 +75,48 @@
 .script-template-card p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:6px 0 0;color:#656b60;font-size:11px;line-height:1.5}
 .script-template-card button{align-self:flex-start;margin-top:auto;padding:0;min-height:32px;background:none;color:#76591d;font-size:11px;font-weight:650}
 .script-templates button:focus-visible{outline:2px solid #9b782f;outline-offset:1px}
+
+/* 智能体创作沿用浅灰页面、白色模块与暖黄操作色。 */
+.writing-mode{
+ --writing-surface:#fff;
+ --writing-border:#e6e4d9;
+ --writing-inset:#f7f7f5;
+ --writing-text:#34392f;
+ --writing-accent:#fff0b9;
+}
+.writing-mode .agent-hero{
+ background:var(--writing-surface);
+ border-color:var(--writing-border);
+}
+.writing-mode .agent-tabs button[aria-selected=true],
+.writing-mode .script-template-filters button[aria-pressed=true],
+.writing-mode .novel-rank-filters button[aria-pressed=true]{
+ background:var(--writing-accent);
+ border-color:#e8d68f;
+ color:#554522;
+ box-shadow:none;
+}
+.writing-mode .script-templates,
+.writing-mode .novel-rank,
+.writing-mode .writing-document,
+.writing-mode .writing-directions{
+ margin:0 0 14px;
+ padding:14px;
+ background:var(--writing-surface);
+ border:1px solid var(--writing-border);
+ border-radius:17px;
+ box-shadow:none;
+}
+.writing-mode .script-templates>h3,
+.writing-mode .novel-rank>h3,
+.writing-mode .writing-document header h3,
+.writing-mode .writing-directions h3{
+ color:var(--writing-text);
+ font-size:15px;
+ font-weight:650;
+}
+.writing-mode .novel-rank>h3{margin:0 0 9px}
+.writing-mode .novel-rank-filters{margin:0 0 9px}
+.writing-mode .novel-rank-list{padding:0;scroll-padding-inline:0}
+.writing-mode .writing-document header h3::before{content:none}
+.writing-mode .script-template-card{background:var(--writing-inset)}
