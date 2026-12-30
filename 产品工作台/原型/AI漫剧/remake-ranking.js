@@ -1,20 +1,16 @@
 const remakeBoards = [
  {key:'comic', title:'热门漫剧榜', items:[0,1,2]},
  {key:'short', title:'热门短剧榜', items:[1,0,2]},
- {key:'commerce', title:'热门带货榜', items:[0,2,4]}
+ {key:'overseas', title:'漫剧出海榜', items:[2,0,1]}
 ];
 
-function remakeRankingMaterial(board, index){
- if(board==='commerce'){
-  const item=commerceItems[index];
-  return {title:item.name, category:item.category, description:cfTemplateText(index), art:'commerce/'+item.art};
- }
+function remakeRankingMaterial(index){
  const item=templates[index];
  return {title:item.title, category:item.tags.join(' · '), description:item.plot, art:item.art};
 }
 
 function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
- const featured=remakeRankingMaterial('comic',0);
+ const featured=remakeRankingMaterial(0);
  showSub('爆款素材榜', `<div class="remake-ranking">
   <section class="remake-ranking-banner" aria-label="主推素材">
    <img src="assets/${featured.art}" alt="">
@@ -35,8 +31,8 @@ function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
  const tabs=[...tablist.querySelectorAll('button')];
  const panel=sub.querySelector('#remake-ranking-list');
  function selectBoard(key){
-  const board=remakeBoards.find(item=>item.key===key);
-  selectedBoard=key;
+  const board=remakeBoards.find(item=>item.key===key)??remakeBoards[0];
+  key=selectedBoard=board.key;
   tabs.forEach(tab=>{
    const selected=tab.dataset.rankingTab===key;
    tab.setAttribute('aria-selected',String(selected));
@@ -44,7 +40,7 @@ function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
   });
   panel.setAttribute('aria-labelledby','remake-tab-'+key);
   panel.innerHTML=`<ol class="remake-board">${board.items.map((index,rank)=>{
-   const item=remakeRankingMaterial(key,index);
+   const item=remakeRankingMaterial(index);
    return `<li class="remake-board-card">
     <button type="button" class="shelf-poster" data-rank-preview data-rank-board="${key}" data-rank-item="${index}" aria-label="预览${item.title}">
      <img src="assets/${item.art}" alt="" loading="lazy">
@@ -87,10 +83,6 @@ function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
   const source={kind:'remake-ranking',scroll:screen.scrollTop,entry:entryKey(button),board:selectedBoard};
   const preview=button.hasAttribute('data-rank-preview');
   const returnToRanking=()=>openRemakeRanking(source.scroll,source.entry,source.board);
-  if(rankBoard==='commerce'){
-   commerceEntry(commerceItems[index].name,{preview,source});
-   return;
-  }
   const mode=rankBoard==='short'?'short':'remake';
   const start=()=>{
    if(!openDramaFromTemplate(index,mode))return;
