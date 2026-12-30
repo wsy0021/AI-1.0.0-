@@ -44,21 +44,22 @@
 
 .writing-mode .writing-document textarea[hidden],.writing-mode .writing-prompt-ideas[hidden]{display:none!important}
 
-.novel-rank{padding:14px 0 12px;margin:0 0 14px;background:#fff;border:1px solid #ecebdf;border-radius:17px}
+.novel-rank{--novel-cover-width:clamp(36px,10vw,42px);padding:14px 0 12px;margin:0 0 14px;background:#fff;border:1px solid #ecebdf;border-radius:17px}
 .novel-rank h3{margin:0 14px 9px;color:#34392f;font-size:15px;font-weight:650}
 .novel-rank-filters{display:flex;gap:6px;margin:0 14px 9px;overflow-x:auto;scrollbar-width:none}
 .novel-rank-filters button{flex:none;min-height:32px;padding:0 10px;border-radius:16px;background:transparent;color:#666d61;font-size:12px}
 .novel-rank-filters button[aria-pressed=true]{background:var(--brand-soft);color:#625022;font-weight:650}
-.novel-rank-list{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-auto-columns:minmax(138px,1fr);gap:2px 8px;list-style:none;margin:0;padding:0 14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:14px}
+.novel-rank-list{display:grid;grid-auto-flow:column;grid-template-rows:repeat(4,auto);grid-auto-columns:minmax(132px,1fr);gap:4px 8px;list-style:none;margin:0;padding:0 14px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:14px}
 .novel-rank-list li{min-width:0;scroll-snap-align:start}
-.novel-rank-list button{display:grid;grid-template-columns:28px 10px minmax(0,1fr);align-items:center;gap:5px;width:100%;min-height:46px;padding:4px 2px;background:transparent;text-align:left}
+.novel-rank-list button{display:grid;grid-template-columns:var(--novel-cover-width) 10px minmax(0,1fr);align-items:center;gap:4px;width:100%;min-height:56px;padding:3px 0;background:transparent;text-align:left}
 .novel-rank button:focus-visible{outline:2px solid var(--brand-muted);outline-offset:-2px}
-.novel-rank-cover{display:grid;place-items:center;width:28px;height:37px;border-radius:4px;background:#e5ebf1;color:#345369;font-size:15px;font-weight:650}
+.novel-rank-cover{display:grid;place-items:center;width:100%;aspect-ratio:3/4;border-radius:6px;background:#e5ebf1;color:#345369;font-size:18px;font-weight:650}
 .novel-rank-cover[data-tone=gold]{background:var(--brand-soft);color:#6f5020}
 .novel-rank-cover[data-tone=red]{background:#f4e4df;color:#8b493d}
 .novel-rank-cover[data-tone=green]{background:#e6ece0;color:#415e42}
 .novel-rank-position{color:#797569;font-size:11px;font-weight:650;text-align:center}
 .novel-rank-list li:nth-child(-n+3) .novel-rank-position{color:#a45932}
+.novel-rank-copy{min-width:0}
 .novel-rank-copy strong,.novel-rank-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .novel-rank-copy strong{color:#34392f;font-size:12px;font-weight:650}
 .novel-rank-copy small{margin-top:3px;color:#706754;font-size:10px}
