@@ -12,14 +12,14 @@ const writingSeeds={悬疑:'一名失忆的调查员，每次醒来都会收到�
 const writingToneHints={通用:'突出人物目标、阻碍与转折。',严肃:'着重人物抉择与事件代价，保持克制真实。',搞笑:'加入身份反差和层层升级的误会，让笑点推动剧情。',讽刺:'利用角色言行与结果的反差，呈现荒诞与讽刺。',稳重:'叙事清晰、因果扎实，让人物变化循序展开。',简洁:'减少铺垫，用关键动作和对话推进冲突。'};
 function openWritingRecords(){const records=writingSaved.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));showSub('创作记录',`<section class="writing-records-page">${records.length?records.map(record=>`<article class="writing-record-card"><span class="writing-record-icon">${icon(record.kind==='script'?'script':'book')}</span><div class="writing-record-main"><strong>${flowEscape(record.title|| (record.kind==='script'?'未命名剧本':'未命名小说'))}</strong><small>${writingLabels[record.kind]} · ${new Date(record.updatedAt||Date.now()).toLocaleDateString('zh-CN')}</small><p>${flowEscape((record.text||'').replace(/\s+/g,' ').slice(0,72))}</p></div><button type="button" data-writing-edit="${flowEscape(record.id)}">继续编辑</button></article>`).join(''):'<div class="writing-record-empty"><p>还没有保存的创作</p><button type="button" id="writing-record-start">开始创作</button></div>'}</section>`);setNav(2);document.querySelector('#sub .subhead [data-back]').onclick=e=>{e.stopPropagation();openAgent(agentTab);};document.querySelectorAll('[data-writing-edit]').forEach(button=>button.onclick=()=>{const record=writingSaved.find(item=>item.id===button.dataset.writingEdit);if(!record)return;writingDrafts[record.kind]={...writingDrafts[record.kind],...record,messages:[]};openAgent(record.kind);});document.querySelector('#writing-record-start')?.addEventListener('click',()=>openAgent(agentTab));}
 const novelTemplates=[
- {title:'凌晨三点的来信',category:'悬疑',genre:'悬疑',tone:'blue',seed:'夜班邮差每天凌晨收到一封写给未来自己的信。今晚的信封里，只有一把钥匙和一行陌生的地址。'},
- {title:'山海修补铺',category:'幻想',genre:'古装',tone:'gold',seed:'山脚下有一间修补铺，什么都能修。一天，一位旅人带来一张不断缩小的地图，请学徒在天亮前找回消失的村庄。'},
- {title:'周五不打烊',category:'都市',genre:'都市',tone:'red',seed:'失业的插画师接手一家只在周五营业的咖啡店。老顾客的订单从来不写饮品，只写一件想重新开始的事。'},
- {title:'借我一天晴天',category:'幻想',genre:'科幻',tone:'blue',seed:'在天气可以交易的城市里，一位园丁用整年的晴天换来一场雨，却发现这场雨只落在一封旧信上。'},
- {title:'没有影子的小镇',category:'悬疑',genre:'悬疑',tone:'green',seed:'搬进小镇的第一天，新来的老师发现所有居民都没有影子，唯独一张旧毕业照里，她看见了自己的影子。'},
- {title:'第十三站',category:'悬疑',genre:'悬疑',tone:'red',seed:'末班地铁开进了地图上不存在的车站。站台广播请主角认领一件失物，而那件失物是一段她从未经历过的回忆。'},
- {title:'给月亮送快递',category:'幻想',genre:'科幻',tone:'green',seed:'第一位月球快递员收到一个无法投递的包裹，收件地址只有一句话：寄给第一个在月球上想家的人。'},
- {title:'老街交换日记',category:'都市',genre:'都市',tone:'gold',seed:'老街即将改造，两位互不相识的住户把写了一半的日记放进同一个闲置书箱，开始替对方完成心愿。'}
+ {title:'凌晨三点的来信',category:'悬疑',genre:'悬疑',cover:'night-letter.jpg',seed:'夜班邮差每天凌晨收到一封写给未来自己的信。今晚的信封里，只有一把钥匙和一行陌生的地址。'},
+ {title:'山海修补铺',category:'幻想',genre:'古装',cover:'mountain-shop.jpg',seed:'山脚下有一间修补铺，什么都能修。一天，一位旅人带来一张不断缩小的地图，请学徒在天亮前找回消失的村庄。'},
+ {title:'周五不打烊',category:'都市',genre:'都市',cover:'friday-cafe.jpg',seed:'失业的插画师接手一家只在周五营业的咖啡店。老顾客的订单从来不写饮品，只写一件想重新开始的事。'},
+ {title:'借我一天晴天',category:'幻想',genre:'科幻',cover:'sunny-day.jpg',seed:'在天气可以交易的城市里，一位园丁用整年的晴天换来一场雨，却发现这场雨只落在一封旧信上。'},
+ {title:'没有影子的小镇',category:'悬疑',genre:'悬疑',cover:'shadowless-town.jpg',seed:'搬进小镇的第一天，新来的老师发现所有居民都没有影子，唯独一张旧毕业照里，她看见了自己的影子。'},
+ {title:'第十三站',category:'悬疑',genre:'悬疑',cover:'station-thirteen.jpg',seed:'末班地铁开进了地图上不存在的车站。站台广播请主角认领一件失物，而那件失物是一段她从未经历过的回忆。'},
+ {title:'给月亮送快递',category:'幻想',genre:'科幻',cover:'moon-delivery.jpg',seed:'第一位月球快递员收到一个无法投递的包裹，收件地址只有一句话：寄给第一个在月球上想家的人。'},
+ {title:'老街交换日记',category:'都市',genre:'都市',cover:'street-diaries.jpg',seed:'老街即将改造，两位互不相识的住户把写了一半的日记放进同一个闲置书箱，开始替对方完成心愿。'}
 ];
 
 function addNovelRank(documentCard,onApply){
@@ -37,7 +37,7 @@ function addNovelRank(documentCard,onApply){
   const entries=category==='推荐'?novelTemplates:novelTemplates.filter(template=>template.category===category);
   list.innerHTML=entries.map((template,index)=>`<li>
    <button type="button" data-novel-template="${novelTemplates.indexOf(template)}" aria-label="套用${template.title}">
-    <span class="novel-rank-cover" data-tone="${template.tone}" aria-hidden="true">${template.title[0]}</span>
+    <img class="novel-rank-cover" src="assets/novels/${template.cover}" alt="" width="320" height="426" loading="lazy">
     <span class="novel-rank-position">${index+1}</span>
     <span class="novel-rank-copy"><strong>${template.title}</strong><small>${template.genre} · 套用</small></span>
    </button>
