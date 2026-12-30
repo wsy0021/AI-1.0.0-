@@ -24,3 +24,8 @@
 .remake-board-card .shelf-action-row{justify-content:flex-end}
 .remake-board-card .shelf-action-row:has(.shelf-income){justify-content:space-between}
 .remake-board-rank{position:absolute;z-index:1;top:8px;left:8px;min-width:19px;padding:2px 4px;border-radius:4px;text-align:center;background:var(--brand-soft);color:var(--brand-text);font-size:10px;font-weight:700}
+
+.remake-board:has(#remake-board-comic) li{flex-basis:calc((100% - 16px) / 2.5)}
+.remake-board-card .shelf-action-row:has(.shelf-income){padding-inline:5px}
+.remake-board-card .shelf-income b{font-size:12px}
+.remake-board-card .shelf-action-row:has(.shelf-income) .shelf-create{padding-inline:5px;white-space:nowrap}
