@@ -17,15 +17,13 @@
  display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
  scrollbar-width:thin;scrollbar-color:var(--brand-line) transparent;list-style:none;margin:0;padding:0 0 3px;
 }
-.remake-board li{flex:0 0 54%;min-width:0;scroll-snap-align:start}
+.remake-board li{flex:0 0 calc((100% - 16px) / 2.5);min-width:0;scroll-snap-align:start}
 .remake-board-card{border-radius:12px;background:#f7f7f3;overflow:hidden}
 .remake-board-card .shelf-poster img{display:block}
 .remake-board-card .shelf-poster-caption small{display:block;margin-top:2px;font-size:10px;line-height:1.4;color:#fff}
-.remake-board-card .shelf-action-row{justify-content:flex-end}
+.remake-board-card .shelf-action-row{justify-content:flex-end;padding:7px 5px}
 .remake-board-card .shelf-action-row:has(.shelf-income){justify-content:space-between}
 .remake-board-rank{position:absolute;z-index:1;top:8px;left:8px;min-width:19px;padding:2px 4px;border-radius:4px;text-align:center;background:var(--brand-soft);color:var(--brand-text);font-size:10px;font-weight:700}
 
-.remake-board:has(#remake-board-comic) li{flex-basis:calc((100% - 16px) / 2.5)}
-.remake-board-card .shelf-action-row:has(.shelf-income){padding-inline:5px}
 .remake-board-card .shelf-income b{font-size:12px}
-.remake-board-card .shelf-action-row:has(.shelf-income) .shelf-create{padding-inline:5px;white-space:nowrap}
+.remake-board-card .shelf-create{padding-inline:5px;white-space:nowrap}

@@ -1,6 +1,6 @@
 const remakeBoards = [
  {key:'comic', title:'热门漫剧榜', items:[0,1,2]},
- {key:'short', title:'热门短剧榜', items:[1,0]},
+ {key:'short', title:'热门短剧榜', items:[1,0,2]},
  {key:'commerce', title:'热门带货榜', items:[0,2,4]}
 ];
 
