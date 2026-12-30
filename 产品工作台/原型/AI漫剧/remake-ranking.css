@@ -1,3 +1,6 @@
+.subhead:has(+ .remake-ranking){display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:0}
+.subhead:has(+ .remake-ranking)>.back{justify-self:start}
+.subhead:has(+ .remake-ranking)>h2{margin:0;text-align:center}
 .remake-ranking{display:grid;gap:14px;padding:12px 0 16px}
 .remake-ranking-banner{position:relative;display:grid;align-items:end;min-height:188px;isolation:isolate;overflow:hidden;border-radius:16px;background:#2b3027;color:#fff}
 .remake-ranking-banner img,.remake-ranking-banner::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
