@@ -1,9 +1,17 @@
 // 剧集交互原型：真实生成、收费、媒体下载均未接入。
+const demoGenerationDelay=8000;
 const flowEscape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const flowClone=v=>JSON.parse(JSON.stringify(v));
 const flowId=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
 let dramaCollections=[],dramaReadError=false,dramaSubmitting=false,dramaCurrent=null,dramaContext=null;
 if(!reviewScenario)try{const raw=JSON.parse(localStorage.getItem('comic-drama-collections')||'[]');if(!Array.isArray(raw))throw Error('invalid');dramaCollections=raw.filter(c=>c&&typeof c.id==='string'&&Array.isArray(c.episodes));const old=JSON.parse(localStorage.getItem('comic-flow-tasks')||'[]');if(!dramaCollections.length&&Array.isArray(old))dramaCollections=old.filter(t=>t.input&&t.id).map(t=>({id:t.id,title:t.input.name||'未命名漫剧',kind:t.mode==='short'?'short':'comic',template:t.template,settings:flowClone(t.input),createdAt:t.createdAt,updatedAt:t.createdAt,episodes:Array.from({length:Math.min(40,Math.max(1,parseInt(t.input.episodes)||1))},(_,i)=>({id:flowId(),number:i+1,status:t.status||'running',input:flowClone(t.input),attempts:[],updatedAt:t.createdAt}))}));}catch{dramaReadError=true;}
+for(const collection of dramaCollections){
+ for(const episode of collection.episodes){
+  if(episode.status!=='unknown')continue;
+  episode.status='running';
+  episode.demoReadyAt=Date.now()+demoGenerationDelay;
+ }
+}
 function dramaPersist(next){if(reviewScenario){dramaCollections=next;return true;}try{localStorage.setItem('comic-drama-collections',JSON.stringify(next));dramaCollections=next;return true;}catch{return false;}}
 const flowShowSub=showSub,flowGoHome=goHome;
 function dramaLeave(){comicDevice.classList.remove('task-mode','collection-mode');document.querySelector('#task-footer')?.remove();document.querySelector('#drama-ai-layer')?.remove();const review=document.querySelector('#flow-review');if(review)review.hidden=true;}
@@ -79,8 +87,7 @@ function dramaCollectionCover(collection,state){
   : `${icon('film')}<small>${collection.kind==='short'?'短剧':'漫剧'}</small>`;
  const status={
   running:'<i class="drama-cover-spinner"></i>生成中',
-  failed:'<i class="drama-cover-error">!</i>生成失败',
-  unknown:'状态待更新'
+  failed:'<i class="drama-cover-error">!</i>生成失败'
  }[state];
  return `<span class="drama-collection-cover">
   ${cover}
@@ -94,9 +101,7 @@ function dramaCollectionCard(collection,preview=false){
  const failed=episodes.filter(episode=>episode.status==='failed');
  let state='running',label='生成中',action='继续创作',target='continue';
  if(!episodes.some(episode=>episode.status==='running')){
-  if(episodes.some(episode=>episode.status==='unknown')){
-   state='unknown';label='状态待更新';
-  }else if(failed.length){
+  if(failed.length){
    state='failed';
    label=failed.length===episodes.length?'生成失败':failed.length+' 集生成失败';
    action=failed.length===1?'调整后重试':'查看失败分集';
@@ -159,10 +164,10 @@ function openMy(){
   };
  });
 }
-function continueDrama(id,episodeNumber=null){const c=dramaCollections.find(c=>c.id===id);if(!c)return;const target=episodeNumber===null?null:c.episodes.find(e=>e.number===episodeNumber);if(target&&['running','unknown'].includes(target.status))return;const latest=c.episodes.slice().sort((a,b)=>b.number-a.number)[0];const mode=c.kind==='short'?'short':'comic';dramaContext={collectionId:id,type:target?'retry':'continue',episodeNumber};comicEntryDrafts[mode]={...flowClone(target?target.input:latest?.input||c.settings),name:c.title,description:target?target.input.description:'',episodes:'1集'};remakeTemplate=c.template;openComic(mode);const back=document.querySelector('.subhead [data-back]');back.onclick=e=>{e.stopPropagation();dramaContext=null;openDramaCollection(id);};}
+function continueDrama(id,episodeNumber=null){const c=dramaCollections.find(c=>c.id===id);if(!c)return;const target=episodeNumber===null?null:c.episodes.find(e=>e.number===episodeNumber);if(target?.status==='running')return;const latest=c.episodes.slice().sort((a,b)=>b.number-a.number)[0];const mode=c.kind==='short'?'short':'comic';dramaContext={collectionId:id,type:target?'retry':'continue',episodeNumber};comicEntryDrafts[mode]={...flowClone(target?target.input:latest?.input||c.settings),name:c.title,description:target?target.input.description:'',episodes:'1集'};remakeTemplate=c.template;openComic(mode);const back=document.querySelector('.subhead [data-back]');back.onclick=e=>{e.stopPropagation();dramaContext=null;openDramaCollection(id);};}
 function openDramaCollection(id){
  const c=dramaCollections.find(c=>c.id===id);if(!c){openMy('drama');return;}dramaCurrent=id;
- showSub(c.title,`<p class="drama-collection-note">${flowEscape(c.settings.style)} · ${flowEscape(c.settings.duration)}／集 · ${flowEscape(c.settings.ratio)}</p><p id="drama-manage-feedback" class="drama-my-feedback" role="status"></p><div class="drama-episode-grid">${c.episodes.slice().sort((a,b)=>a.number-b.number).map(e=>`<button data-drama-episode="${e.number}" class="drama-episode status-${e.status}" aria-pressed="false">${icon('film')}<strong>第${e.number}集</strong><span>${{running:'视频生成中',unknown:'状态待更新',failed:'生成失败',done:'已完成'}[e.status]}</span></button>`).join('')}</div>`);
+ showSub(c.title,`<p class="drama-collection-note">${flowEscape(c.settings.style)} · ${flowEscape(c.settings.duration)}／集 · ${flowEscape(c.settings.ratio)}</p><p id="drama-manage-feedback" class="drama-my-feedback" role="status"></p><div class="drama-episode-grid">${c.episodes.slice().sort((a,b)=>a.number-b.number).map(e=>`<button data-drama-episode="${e.number}" class="drama-episode status-${e.status}" aria-pressed="false">${icon('film')}<strong>第${e.number}集</strong><span>${{running:'视频生成中',failed:'生成失败',done:'已完成'}[e.status]}</span></button>`).join('')}</div>`);
  comicDevice.classList.add('collection-mode');setNav(3);document.querySelector('.subhead').insertAdjacentHTML('beforeend','<button type="button" class="drama-manage-button" id="drama-manage-toggle">管理</button>');comicDevice.insertAdjacentHTML('beforeend','<div class="flow-footer" id="task-footer"><button id="drama-continue">继续创作 →</button></div>');
  let managing=false;const selected=new Set();const feedback=document.querySelector('#drama-manage-feedback');const footer=document.querySelector('#task-footer');const update=()=>{document.querySelectorAll('[data-drama-episode]').forEach(b=>b.setAttribute('aria-pressed',String(selected.has(Number(b.dataset.dramaEpisode)))));document.querySelector('#drama-manage-toggle').textContent=managing?'完成':'管理';footer.classList.toggle('drama-manage-footer',managing);footer.innerHTML=managing?`<button class="flow-secondary" id="drama-batch-download">下载选中（${selected.size}）</button><button id="drama-batch-delete" class="drama-danger" ${selected.size?'':'disabled'}>删除选中</button>`:'<button id="drama-continue">继续创作 →</button>';document.querySelector('#drama-continue')?.addEventListener('click',()=>continueDrama(id));document.querySelector('#drama-batch-download')?.addEventListener('click',()=>{const current=dramaCollections.find(x=>x.id===id);const episodes=current?.episodes.filter(e=>selected.has(e.number)&&e.status==='done'&&(e.videoUrl||e.mediaUrl))||[];if(!episodes.length){feedback.textContent='选中的分集暂时没有可下载成片。';return;}episodes.forEach((e,i)=>{const a=document.createElement('a');a.href=e.videoUrl||e.mediaUrl;a.download=`${current.title}-第${e.number}集.mp4`;a.style.display='none';document.body.append(a);setTimeout(()=>{a.click();a.remove();},i*250);});});document.querySelector('#drama-batch-delete')?.addEventListener('click',()=>{if(!selected.size)return;const nums=[...selected];if(!confirm(`确定删除选中的 ${nums.length} 集吗？`))return;const next=flowClone(dramaCollections);const current=next.find(x=>x.id===id);current.episodes=current.episodes.filter(e=>!selected.has(e.number));if(!current.episodes.length){const ok=dramaPersist(next.filter(x=>x.id!==id));if(ok)openMy('drama');else feedback.textContent='删除未保存，请重试。';return;}current.updatedAt=Date.now();if(dramaPersist(next))openDramaCollection(id);else feedback.textContent='删除未保存，请重试。';});};
  document.querySelector('#drama-manage-toggle').onclick=()=>{managing=!managing;selected.clear();feedback.textContent='';update();};document.querySelector('#drama-continue').onclick=()=>continueDrama(id);document.querySelectorAll('[data-drama-episode]').forEach(b=>b.onclick=()=>{const number=Number(b.dataset.dramaEpisode);if(managing){selected.has(number)?selected.delete(number):selected.add(number);feedback.textContent=selected.size?`已选 ${selected.size} 集`:'请选择要管理的分集';update();return;}openDramaEpisode(id,number);});document.querySelector('.subhead [data-back]').onclick=e=>{e.stopPropagation();openMy('drama');};showDramaReview(id);
@@ -190,22 +195,21 @@ function openDramaEpisode(id,number){
   showDramaReview(id,number);
   return;
  }
- const videoUrl=ep.videoUrl||ep.mediaUrl;const statusText={running:'视频正在生成，完成后可在这里播放。',unknown:'暂未获得最新状态，请查询原任务。',failed:'本集生成失败，可调整后重试。',done:videoUrl?'成片已就绪，可以播放或下载。':'当前为原型完成态，尚无实际视频文件。'}[ep.status];
- showSub('第'+number+'集',`<section class="drama-video-player" aria-label="第${number}集视频播放">${videoUrl?`<video src="${flowEscape(videoUrl)}" controls playsinline preload="metadata"></video>`:`<div class="drama-player-empty"><span>${icon('film')}</span><strong>${ep.status==='running'?'视频生成中':ep.status==='failed'?'本集生成失败':ep.status==='unknown'?'等待状态确认':'等待成片文件'}</strong><small>${ep.status==='done'?'当前演示没有实际视频文件':'生成完成后可在此播放'}</small></div>`}</section><section class="drama-player-info"><h3>${flowEscape(c.title)}</h3><p>第${number}集 · ${statusText}</p></section><p id="drama-episode-feedback" class="drama-my-feedback" role="status"></p>`);
+ const videoUrl=ep.videoUrl||ep.mediaUrl;const statusText={running:'视频正在生成，完成后可在这里播放。',failed:'本集生成失败，可调整后重试。',done:videoUrl?'成片已就绪，可以播放或下载。':'当前为原型完成态，尚无实际视频文件。'}[ep.status];
+ showSub('第'+number+'集',`<section class="drama-video-player" aria-label="第${number}集视频播放">${videoUrl?`<video src="${flowEscape(videoUrl)}" controls playsinline preload="metadata"></video>`:`<div class="drama-player-empty"><span>${icon('film')}</span><strong>${ep.status==='running'?'视频生成中':ep.status==='failed'?'本集生成失败':'等待成片文件'}</strong><small>${ep.status==='done'?'当前演示没有实际视频文件':'生成完成后可在此播放'}</small></div>`}</section><section class="drama-player-info"><h3>${flowEscape(c.title)}</h3><p>第${number}集 · ${statusText}</p></section><p id="drama-episode-feedback" class="drama-my-feedback" role="status"></p>`);
  comicDevice.classList.add('task-mode');setNav(3);
  const canDownload=!!videoUrl&&ep.status==='done';
  const action={
   failed:'<button id="drama-redo" class="flow-secondary">调整后重试</button>',
-  done:'<button id="drama-redo" class="flow-secondary">再次创作</button>',
-  unknown:'<button id="drama-query" class="flow-secondary">查询状态</button>'
+  done:'<button id="drama-redo" class="flow-secondary">再次创作</button>'
  }[ep.status]||'';
  const download=canDownload?'<button id="drama-download">下载视频</button>':'';
  if(action||download){
   comicDevice.insertAdjacentHTML('beforeend',`<div id="task-footer" class="flow-footer drama-player-footer${action&&download?' has-secondary':''}">${action}${download}</div>`);
  }
- document.querySelector('.subhead [data-back]').onclick=e=>{e.stopPropagation();openDramaCollection(id);};document.querySelector('#drama-query')?.addEventListener('click',()=>document.querySelector('#drama-episode-feedback').textContent='原任务已保留，暂未获得新的结果。');document.querySelector('#drama-redo')?.addEventListener('click',()=>continueDrama(id,number));document.querySelector('#drama-download')?.addEventListener('click',()=>{if(!canDownload)return;const a=document.createElement('a');a.href=videoUrl;a.download=`${c.title}-第${number}集.mp4`;a.click();});showDramaReview(id,number);
+ document.querySelector('.subhead [data-back]').onclick=e=>{e.stopPropagation();openDramaCollection(id);};document.querySelector('#drama-redo')?.addEventListener('click',()=>continueDrama(id,number));document.querySelector('#drama-download')?.addEventListener('click',()=>{if(!canDownload)return;const a=document.createElement('a');a.href=videoUrl;a.download=`${c.title}-第${number}集.mp4`;a.click();});showDramaReview(id,number);
 }
-const review=document.createElement('section');review.id='flow-review';review.className='flow-review';review.hidden=true;review.innerHTML='<strong>剧集生成演示</strong><p id="flow-review-task"></p><label>选择分集 <select id="drama-review-episode"></select></label><div><button data-flow-state="running">生成中</button><button data-flow-state="unknown">状态未知</button><button data-flow-state="failed">明确失败</button><button data-flow-state="done">完成</button></div><small>仅切换本机演示状态；未接生成或计费服务，不生成真实视频。</small><p id="flow-review-error" role="status"></p>';document.querySelector('.workspace').append(review);
+const review=document.createElement('section');review.id='flow-review';review.className='flow-review';review.hidden=true;review.innerHTML='<strong>剧集生成演示</strong><p id="flow-review-task"></p><label>选择分集 <select id="drama-review-episode"></select></label><div><button data-flow-state="running">生成中</button><button data-flow-state="failed">明确失败</button><button data-flow-state="done">完成</button></div><small>仅切换本机演示状态；未接生成或计费服务，不生成真实视频。</small><p id="flow-review-error" role="status"></p>';document.querySelector('.workspace').append(review);
 function showDramaReview(id,number){const c=dramaCollections.find(c=>c.id===id);review.hidden=false;document.querySelector('#flow-review-task').textContent=c.title;document.querySelector('#drama-review-episode').innerHTML=c.episodes.map(e=>`<option value="${e.number}" ${number===e.number?'selected':''}>第${e.number}集</option>`).join('');}
 review.addEventListener('click',e=>{const b=e.target.closest('[data-flow-state]');if(!b)return;const number=Number(document.querySelector('#drama-review-episode').value),next=flowClone(dramaCollections),c=next.find(c=>c.id===dramaCurrent),episode=c?.episodes.find(ep=>ep.number===number);if(!episode)return;episode.status=b.dataset.flowState;delete episode.demoReadyAt;episode.updatedAt=Date.now();episode.completedAt=episode.status==='done'?episode.updatedAt:null;c.updatedAt=Date.now();if(!dramaPersist(next)){document.querySelector('#flow-review-error').textContent='状态未保存，请重试。';return;}renderTaskNotices();if(comicDevice.matches('.task-mode,.completed-work-mode'))openDramaEpisode(c.id,number);else openDramaCollection(c.id);});
 if(new URLSearchParams(location.search).get('page')==='create')openComic('comic');

@@ -10,7 +10,7 @@ const reviewGroups=[
  ['AI 漫剧与短剧',[
   ['home','漫剧首页'],['ranking','爆款素材榜'],['ranking-pinned','爆款素材榜 · Tab 吸顶'],['comic-detail','漫剧模板详情'],['income','收益说明'],
   ['comic-form','AI 漫剧 · 生成页'],['short-form','AI 短剧 · 生成页'],['comic-settings','成片设置弹层'],
-  ['drama-running','我的剧集 · 生成中'],['drama-unknown','我的剧集 · 状态待更新'],
+  ['drama-running','我的剧集 · 生成中'],
   ['drama-failed','我的剧集 · 生成失败'],['drama-done','我的剧集 · 已完成'],
   ['drama-collection','作品合集与分集'],['drama-manage','合集管理'],['drama-notice','漫剧首页 · 完成提醒'],['drama-result','剧集作品 · 完成页']]],
  ['智能体创作',[
@@ -68,7 +68,7 @@ function reviewClick(selector){document.querySelector(selector).click();}
 async function openReviewScenario(id){
  await cfReady;
  const commerceStates={'commerce-running':'running','commerce-failed':'failed','commerce-failed-result':'failed','commerce-retry':'failed','commerce-done':'done','commerce-notice':'done','commerce-result':'done'};
- const dramaStates={'drama-running':'running','drama-unknown':'unknown','drama-failed':'failed','drama-done':'done','drama-collection':'done','drama-manage':'done','drama-notice':'done','drama-result':'done'};
+ const dramaStates={'drama-running':'running','drama-failed':'failed','drama-done':'done','drama-collection':'done','drama-manage':'done','drama-notice':'done','drama-result':'done'};
  if(commerceStates[id]){
   const task=reviewCommerceTask(commerceStates[id]);
   cfState.tasks=[task];

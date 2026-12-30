@@ -1,5 +1,4 @@
 // 原型在本机模拟任务完成，不调用生成服务。
-const demoGenerationDelay=8000;
 let completionCheckRunning=false;
 const seenTaskNotices={};
 if(!reviewScenario)try{Object.assign(seenTaskNotices,JSON.parse(localStorage.getItem('comic-seen-task-notices')||'{}'));}catch{}

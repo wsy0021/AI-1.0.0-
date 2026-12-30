@@ -24,7 +24,6 @@
 [data-collection-status="failed"] .drama-collection-status{background:#faeae5;color:#954635}
 .drama-collection-card[data-collection-status="failed"]{border-color:#ebcec4}
 [data-collection-status="failed"] .drama-continue{background:#faeae5;color:#853f2f;border-top:1px solid #f1d9d1}
-[data-collection-status="unknown"] .drama-collection-status{background:#eeeee8;color:#575b4e}
 
 .drama-collection-cover{position:relative;isolation:isolate;overflow:hidden}
 .drama-collection-cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
