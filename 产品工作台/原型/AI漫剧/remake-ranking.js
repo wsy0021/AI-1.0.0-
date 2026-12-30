@@ -13,7 +13,7 @@ function remakeRankingMaterial(board, index){
  return {title:item.title, category:item.tags[0], art:item.art};
 }
 
-function openRemakeRanking(scroll=0, returnEntry=''){
+function openRemakeRanking(scroll=0, returnEntry='', trackOffsets=[]){
  const featured=remakeRankingMaterial('comic',0);
  showSub('爆款素材榜', `<div class="remake-ranking">
   <section class="remake-ranking-banner" aria-label="主推素材">
@@ -27,7 +27,7 @@ function openRemakeRanking(scroll=0, returnEntry=''){
   </section>
   ${remakeBoards.map(board=>`<section class="remake-board" aria-labelledby="remake-board-${board.key}">
    <h3 id="remake-board-${board.key}">${board.title}</h3>
-   <ol>${board.items.map((index, rank)=>{
+   <ol tabindex="0" aria-labelledby="remake-board-${board.key}">${board.items.map((index, rank)=>{
     const item=remakeRankingMaterial(board.key,index);
     return `<li>
      <button type="button" class="remake-board-card" data-rank-board="${board.key}" data-rank-item="${index}" aria-label="复刻${item.title}">
@@ -45,6 +45,8 @@ function openRemakeRanking(scroll=0, returnEntry=''){
  </div>`);
  setNav(0);
  screen.scrollTop=scroll;
+ const tracks=[...sub.querySelectorAll('.remake-board ol')];
+ tracks.forEach((track,index)=>track.scrollLeft=trackOffsets[index]??0);
  const buttons=[...sub.querySelectorAll('[data-rank-board]')];
  for(const [position,button] of buttons.entries()){
   button.dataset.rankEntry=String(position);
@@ -53,15 +55,16 @@ function openRemakeRanking(scroll=0, returnEntry=''){
    const {rankBoard,rankItem,rankEntry}=button.dataset;
    const index=Number(rankItem);
    const returnScroll=screen.scrollTop;
+   const returnOffsets=tracks.map(track=>track.scrollLeft);
    if(rankBoard==='commerce'){
-    commerceEntry(commerceItems[index].name,{source:{kind:'remake-ranking',scroll:returnScroll,entry:rankEntry}});
+    commerceEntry(commerceItems[index].name,{source:{kind:'remake-ranking',scroll:returnScroll,entry:rankEntry,trackOffsets:returnOffsets}});
     return;
    }
    const mode=rankBoard==='short'?'short':'remake';
    if(!openDramaFromTemplate(index,mode))return;
    sub.querySelector('.subhead [data-back]').onclick=event=>{
     event.stopPropagation();
-    openRemakeRanking(returnScroll,rankEntry);
+    openRemakeRanking(returnScroll,rankEntry,returnOffsets);
    };
   };
  }
