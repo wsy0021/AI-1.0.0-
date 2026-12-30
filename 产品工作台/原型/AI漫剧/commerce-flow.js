@@ -11,7 +11,7 @@ const cfFeatures={
 };
 const cfTemplates=commerceItems.concat([{name:'让形象开口，讲清好物卖点',category:'口播示例',art:'portraits/0.jpg',type:'数字人口播'},{name:'穿出质感，展示面料细节',category:'商拍示例',art:'garment-sketch.svg',type:'商拍视频'},{name:'跟上镜头节奏，复刻带货创意',category:'复刻示例',art:'bag.jpg',type:'爆款复刻'},{name:'干净背景，突出商品质感',category:'商品图示例',art:'skincare.jpg',type:'商品图'},{name:'新品海报，让卖点更醒目',category:'海报示例',art:'cosmetics.jpg',type:'海报修图'}],commerceCompareItems);
 const cfStatus={running:'生成中',unknown:'状态待更新',failed:'生成失败',done:'已完成'};
-let cfState={drafts:{},tasks:[],consent:false},cfDB=null,cfStorageError='',cfWrite=Promise.resolve(),cfView=0,cfCurrent=null,cfBusy=false,cfReading=0,cfURLs=[],cfSource=null;
+let cfState={drafts:{},tasks:[]},cfDB=null,cfStorageError='',cfWrite=Promise.resolve(),cfView=0,cfCurrent=null,cfBusy=false,cfReading=0,cfURLs=[],cfSource=null;
 const cfReady=new Promise(resolve=>{
  if(reviewScenario){resolve();return;}
  try{const req=indexedDB.open('comic-commerce-flow',1);req.onupgradeneeded=()=>req.result.createObjectStore('records');req.onerror=()=>{cfStorageError='本机存储暂不可用，输入仍可编辑；恢复后再提交。';resolve();};req.onsuccess=()=>{cfDB=req.result;const r=cfDB.transaction('records').objectStore('records').get('state');r.onsuccess=()=>{if(r.result?.drafts&&Array.isArray(r.result.tasks))cfState=r.result;resolve();};r.onerror=()=>{cfStorageError='本机记录读取失败，请保留浏览器数据。';resolve();};};}catch{cfStorageError='本机存储暂不可用，暂时无法提交。';resolve();}
@@ -171,7 +171,26 @@ function cfRefresh(){if(!cfCurrent)return;const d=cfState.drafts[cfCurrent.key],
 function cfModal(title,body,actions){document.querySelector('#cf-layer')?.remove();const layer=document.createElement('div');layer.id='cf-layer';layer.className='cf-layer';layer.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="cf-modal-title"><h3 id="cf-modal-title">${title}</h3>${body}<div class="cf-modal-actions">${actions}</div></section>`;comicDevice.append(layer);const restore=document.activeElement;layer.close=()=>{layer.remove();if(restore?.isConnected)restore.focus();};layer.onkeydown=e=>{const els=[...layer.querySelectorAll('button,textarea,input,select,a')],first=els[0],last=els.at(-1);if(e.key==='Escape'){e.preventDefault();layer.close();}if(e.key==='Tab'){if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};layer.querySelector('button,textarea,input,select')?.focus();return layer;}
 function cfAI(d,f){if(!d.asset&&!(f.person&&d.person!==null)){cfFeedback('先上传素材或选择形象，再使用AI帮写。');return;}const layer=cfModal('AI帮写预览','<p>可编辑后采用，采用不会自动提交生成。</p><textarea id="cf-ai-result" maxlength="300" aria-label="帮写内容"></textarea><small>当前为离线示例，尚未连接AI服务。</small>','<button id="cf-ai-cancel">取消</button><button id="cf-ai-adopt">采用内容</button>');layer.querySelector('textarea').value=f.sample;layer.querySelector('#cf-ai-cancel').onclick=()=>layer.close();layer.querySelector('#cf-ai-adopt').onclick=()=>{const value=layer.querySelector('textarea').value;if(!value.trim())return;d.text=value;d.undo=null;document.querySelector('#cf-text').value=value;document.querySelector('#cf-undo').hidden=true;layer.close();cfRefresh();cfSaveDraft();};}
 let cfSubmitMode='normal';
-async function cfSubmit(d){const category=cfFeatures[d.key].image?'image':'video';const existing=cfState.tasks.find(t=>t.id===d.taskId&&['running','unknown'].includes(t.status));if(existing){openMy(category);return;}if(cfBusy||cfReading||!cfValid(d))return;if(!cfState.consent){const layer=cfModal('生成前请确认','<p>请确认你有权使用所上传的素材与内容。AI生成结果可能存在偏差，请检查后再发布。</p>','<button id="cf-consent-cancel">暂不生成</button><button id="cf-consent-agree">同意并生成</button>');layer.querySelector('#cf-consent-cancel').onclick=()=>layer.close();layer.querySelector('#cf-consent-agree').onclick=()=>{layer.close();cfState.consent=true;cfSubmit(d);};return;}
+async function cfSubmit(d,confirmed=false){
+ const category=cfFeatures[d.key].image?'image':'video';
+ const existing=cfState.tasks.find(task=>task.id===d.taskId&&['running','unknown'].includes(task.status));
+ if(existing){openMy(category);return;}
+ if(cfBusy||cfReading||!cfValid(d))return;
+ if(!confirmed){
+  const feature=cfFeatures[d.key];
+  const materials=[];
+  if(feature.person&&d.personMode!=='upload')materials.push('所选口播形象');
+  else if(d.asset)materials.push('上传的'+feature.asset);
+  if(feature.reference&&d.reference)materials.push('参考视频');
+  if(feature.model)materials.push('所选模特');
+  if(d.text.trim())materials.push('填写的'+feature.text);
+  const layer=cfModal('确认本次 AI 生成',`<p>本次生成将使用${materials.join('、')}。请确认你有权使用这些内容。</p><small>当前仅模拟生成，素材与任务记录保存在此浏览器。</small>`,
+   '<button type="button" id="cf-consent-cancel">取消</button><button type="button" id="cf-consent-agree">同意并生成</button>');
+  layer.querySelector('#cf-consent-cancel').onclick=()=>layer.close();
+  layer.querySelector('#cf-consent-agree').onclick=()=>{layer.close();cfSubmit(d,true);};
+  layer.onclick=event=>{if(event.target===layer)layer.close();};
+  return;
+ }
  cfBusy=true;cfRefresh();document.querySelector('#cf-form')?.setAttribute('inert','');const source=cfCurrent?.source;const oldTask=d.taskId;try{if(cfSubmitMode==='failed'){cfFeedback('提交未成功，尚未创建任务。输入已保留，请重试。');return;}const task={id:flowId(),key:d.key,title:d.template!==null?cfTemplates[d.template]?.name:cfFeatures[d.key].name+' · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),status:cfSubmitMode==='unknown'?'unknown':'running',demoReadyAt:cfSubmitMode==='normal'?Date.now()+demoGenerationDelay:null,input:structuredClone(d),createdAt:Date.now(),source};d.taskId=task.id;cfState.tasks.unshift(task);if(cfSubmitMode==='storage'||!await cfPersist()){cfState.tasks=cfState.tasks.filter(t=>t.id!==task.id);d.taskId=oldTask;cfFeedback('任务未能保存，尚未提交。输入仍在，请释放存储空间后重试。');return;}openMy(category);}finally{cfBusy=false;document.querySelector('#cf-form')?.removeAttribute('inert');cfRefresh();}}
 const cfStatePreview=new URLSearchParams(location.search).get('review')==='states';
 const cfPreviewTasks=cfStatePreview?[
