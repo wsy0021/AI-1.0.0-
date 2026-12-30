@@ -275,7 +275,10 @@ function cfWorkCard(task,cover,images){
  return `<article class="cf-work-card" data-work-status="${state}">
   <button type="button" class="cf-work-open" data-cf-task="${flowEscape(task.id)}">
    <span class="cf-work-cover">
-    ${cover?`<img src="${flowEscape(cover)}" alt="" loading="lazy"><small>创作素材</small>`:icon(images?'grid':'film')}
+    ${cover?`<img src="${flowEscape(cover)}" alt="" loading="lazy">`:''}
+    ${state==='running'
+     ? '<span class="cf-work-loading" aria-hidden="true"><span class="cf-work-spinner"></span><span>生成中</span></span>'
+     : cover?'<small>创作素材</small>':icon(images?'grid':'film')}
    </span>
    <span class="cf-work-info">
     <strong>${flowEscape(task.title||'未命名作品')}</strong>

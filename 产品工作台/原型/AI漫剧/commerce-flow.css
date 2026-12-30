@@ -87,3 +87,17 @@
 .commerce-detail-mode .cf-footer{background:#171813;border-color:#ffffff20}
 #cf-report-form{display:grid;gap:6px;margin-bottom:10px;font-size:12px}
 #cf-report-reason{width:100%;min-height:40px;padding:6px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}
+
+.cf-work-loading{
+ position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;
+ background:linear-gradient(145deg,var(--brand-paper),var(--brand-soft));color:var(--brand-text);
+ font-size:12px;font-weight:650;
+}
+.cf-work-cover img+.cf-work-loading{background:#222a20b8;color:#fff}
+.cf-work-spinner{
+ width:26px;height:26px;border:3px solid var(--brand-line);border-top-color:var(--brand-text);
+ border-radius:50%;animation:cf-work-spin .9s linear infinite;
+}
+.cf-work-cover img+.cf-work-loading .cf-work-spinner{border-color:#ffffff5c;border-top-color:var(--brand)}
+@keyframes cf-work-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cf-work-spinner{animation:none}}
