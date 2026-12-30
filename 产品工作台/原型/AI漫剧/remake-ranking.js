@@ -37,6 +37,7 @@ function openRemakeRanking(scroll=0, returnEntry='', trackOffsets=[]){
        <span class="shelf-preview-icon">${icon('play')}</span>
      </button>
      <div class="shelf-action-row">
+      ${board.key==='comic'?'<div class="shelf-income" title="原型演示金额"><span>预估收益</span><b>¥14,168</b></div>':''}
       <button type="button" class="shelf-create" data-rank-board="${board.key}" data-rank-item="${index}" aria-label="立即复刻${item.title}">立即复刻</button>
      </div>
     </li>`;

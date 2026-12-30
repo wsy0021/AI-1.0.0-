@@ -22,4 +22,5 @@
 .remake-board-card .shelf-poster img{display:block}
 .remake-board-card .shelf-poster-caption small{display:block;margin-top:2px;font-size:10px;line-height:1.4;color:#fff}
 .remake-board-card .shelf-action-row{justify-content:flex-end}
+.remake-board-card .shelf-action-row:has(.shelf-income){justify-content:space-between}
 .remake-board-rank{position:absolute;z-index:1;top:8px;left:8px;min-width:19px;padding:2px 4px;border-radius:4px;text-align:center;background:var(--brand-soft);color:var(--brand-text);font-size:10px;font-weight:700}
