@@ -21,8 +21,11 @@ function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
     <button type="button" data-rank-board="comic" data-rank-item="0">一键复刻 <span aria-hidden="true">→</span></button>
    </div>
   </section>
-  <div class="remake-ranking-tabs" role="tablist" aria-label="素材榜分类">
+  <div class="remake-ranking-navigation">
+   <div class="remake-ranking-tabs" role="tablist" aria-label="素材榜分类">
    ${remakeBoards.map(board=>`<button type="button" id="remake-tab-${board.key}" role="tab" data-ranking-tab="${board.key}" aria-controls="remake-ranking-list">${board.title}</button>`).join('')}
+   </div>
+   <button type="button" class="remake-ranking-create">立即创作</button>
   </div>
   <section id="remake-ranking-list" role="tabpanel"></section>
  </div>`);
@@ -74,6 +77,17 @@ function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
   button.dataset.rankBoard,button.dataset.rankItem,button.hasAttribute('data-rank-preview')?'preview':'create'
  ].join('-');
  const ranking=panel.closest('.remake-ranking');
+ const create=ranking.querySelector('.remake-ranking-create');
+ create.onclick=()=>{
+  const returnScroll=screen.scrollTop;
+  dramaContext=null;
+  openComic(selectedBoard==='short'?'short':'comic');
+  sub.querySelector('.subhead [data-back]').onclick=event=>{
+   event.stopPropagation();
+   openRemakeRanking(returnScroll,'quick-create',selectedBoard);
+  };
+ };
+ if(returnEntry==='quick-create')create.focus({preventScroll:true});
  [...ranking.querySelectorAll('[data-rank-board]')].find(button=>entryKey(button)===returnEntry)?.focus({preventScroll:true});
  ranking.onclick=event=>{
   const button=event.target.closest('[data-rank-board]');
