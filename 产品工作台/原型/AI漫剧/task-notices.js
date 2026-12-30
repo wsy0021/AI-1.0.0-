@@ -2,7 +2,7 @@
 const demoGenerationDelay=8000;
 let completionCheckRunning=false;
 const seenTaskNotices={};
-try{Object.assign(seenTaskNotices,JSON.parse(localStorage.getItem('comic-seen-task-notices')||'{}'));}catch{}
+if(!reviewScenario)try{Object.assign(seenTaskNotices,JSON.parse(localStorage.getItem('comic-seen-task-notices')||'{}'));}catch{}
 
 function renderTaskNotices(){
  const commerce=cfState.tasks
@@ -30,7 +30,7 @@ function renderTaskNotices(){
   </button>`;
   host.firstElementChild.onclick=()=>{
    seenTaskNotices[kind]=key;
-   try{localStorage.setItem('comic-seen-task-notices',JSON.stringify(seenTaskNotices));}catch{}
+   try{if(!reviewScenario)localStorage.setItem('comic-seen-task-notices',JSON.stringify(seenTaskNotices));}catch{}
    const scroll=screen.scrollTop;
    const filter=commerceFilter;
    renderTaskNotices();

@@ -13,9 +13,10 @@ const cfTemplates=commerceItems.concat([{name:'让形象开口，讲清好物卖
 const cfStatus={running:'生成中',unknown:'状态待更新',failed:'生成失败',done:'已完成'};
 let cfState={drafts:{},tasks:[],consent:false},cfDB=null,cfStorageError='',cfWrite=Promise.resolve(),cfView=0,cfCurrent=null,cfBusy=false,cfReading=0,cfURLs=[],cfSource=null;
 const cfReady=new Promise(resolve=>{
+ if(reviewScenario){resolve();return;}
  try{const req=indexedDB.open('comic-commerce-flow',1);req.onupgradeneeded=()=>req.result.createObjectStore('records');req.onerror=()=>{cfStorageError='本机存储暂不可用，输入仍可编辑；恢复后再提交。';resolve();};req.onsuccess=()=>{cfDB=req.result;const r=cfDB.transaction('records').objectStore('records').get('state');r.onsuccess=()=>{if(r.result?.drafts&&Array.isArray(r.result.tasks))cfState=r.result;resolve();};r.onerror=()=>{cfStorageError='本机记录读取失败，请保留浏览器数据。';resolve();};};}catch{cfStorageError='本机存储暂不可用，暂时无法提交。';resolve();}
 });
-function cfPersist(){const snapshot=structuredClone(cfState);const run=()=>new Promise(resolve=>{if(!cfDB){resolve(false);return;}try{const tx=cfDB.transaction('records','readwrite');tx.objectStore('records').put(snapshot,'state');tx.oncomplete=()=>{cfStorageError='';resolve(true);};tx.onerror=tx.onabort=()=>resolve(false);}catch{resolve(false);}});cfWrite=cfWrite.then(run,run);return cfWrite;}
+function cfPersist(){if(reviewScenario)return Promise.resolve(true);const snapshot=structuredClone(cfState);const run=()=>new Promise(resolve=>{if(!cfDB){resolve(false);return;}try{const tx=cfDB.transaction('records','readwrite');tx.objectStore('records').put(snapshot,'state');tx.oncomplete=()=>{cfStorageError='';resolve(true);};tx.onerror=tx.onabort=()=>resolve(false);}catch{resolve(false);}});cfWrite=cfWrite.then(run,run);return cfWrite;}
 function cfSaveDraft(){cfPersist().then(ok=>{if(!ok)cfFeedback('草稿未能保存，请保留当前页面并释放浏览器存储空间后重试。');});}
 const cfVideoModel='Seedance 2.0';
 const cfSettingLabels={
@@ -122,7 +123,7 @@ function cfReportTemplate(template){
    const key='comic-commerce-reports';
    const reports=JSON.parse(localStorage.getItem(key)||'[]');
    reports.push({template:template.name,reason:layer.querySelector('select').value,createdAt:Date.now()});
-   localStorage.setItem(key,JSON.stringify(reports));
+   if(!reviewScenario)localStorage.setItem(key,JSON.stringify(reports));
   }catch{
    layer.querySelector('#cf-report-error').textContent='举报记录保存失败，请重试。';
    return;
