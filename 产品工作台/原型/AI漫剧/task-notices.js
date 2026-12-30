@@ -68,6 +68,7 @@ async function advanceDemoGeneration(){
   if(!commerceChanged&&!dramaChanged)return;
   renderTaskNotices();
   if(commerceChanged)cfRefresh();
+  if(dramaChanged)refreshDramaEpisodeCards();
   const panel=sub.matches('.hidden')?null:sub.querySelector('.my-category-tabs [aria-selected="true"]');
   if(panel&&(panel.dataset.myCategory==='drama'?dramaChanged:panel.dataset.myCategory!=='favorites'&&commerceChanged)){
    const scroll=screen.scrollTop;
