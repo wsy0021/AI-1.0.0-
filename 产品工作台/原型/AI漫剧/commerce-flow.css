@@ -29,7 +29,6 @@
 .cf-work-status{display:inline-block;border-radius:6px;padding:3px 6px;background:var(--brand-soft);color:#70531c;font-size:10px;font-weight:600}
 [data-work-status=done] .cf-work-status{background:#e9f2e7;color:#355b3a}
 [data-work-status=failed] .cf-work-status{background:#faeae5;color:#954635}
-[data-work-status=unknown] .cf-work-status{background:#eeeee8;color:#575b4e}
 .cf-work-arrow{color:#766a4c;font-size:17px}
 .cf-work-grid .cf-work-open{display:block;padding:0}
 .cf-work-grid .cf-work-cover{aspect-ratio:1;border-radius:0}
