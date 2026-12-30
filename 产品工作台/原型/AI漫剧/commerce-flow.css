@@ -58,3 +58,32 @@
  .workspace:has(>.cf-state-preview){display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:12px}
  .workspace>.cf-state-preview{order:-1;width:min(calc(100% - 24px),402px);flex:0 0 auto}
 }
+
+.commerce-detail-mode #nav,.commerce-detail-mode #floating-tools{display:none}
+.commerce-detail-mode #sub{padding:0 0 86px;height:100%;background:#171813;color:#fff}
+.commerce-detail-mode #sub>.subhead{
+ position:absolute;top:40px;left:0;right:0;z-index:4;justify-content:space-between;
+ height:54px;padding:0 14px;background:linear-gradient(#111b,transparent);
+}
+.commerce-detail-mode .subhead h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.commerce-detail-mode .subhead .back,.commerce-detail-mode #cf-report-template{
+ min-height:36px;background:#171813b3;color:#fff;border-radius:18px;
+}
+.commerce-detail-mode #cf-report-template{padding:0 12px;font-size:12px}
+.cf-immersive-preview{position:relative;isolation:isolate;display:grid;align-items:end;min-height:100%;background:#202118}
+.cf-immersive-preview>img,.cf-immersive-preview::after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.cf-immersive-preview>img{object-fit:cover}
+.cf-immersive-preview::after{content:"";background:linear-gradient(transparent 38%,#11160f99 69%,#10130ef7)}
+.cf-template-sample{position:absolute;top:59px;right:15px;padding:4px 7px;background:#171813b3;border-radius:5px;font-size:10px}
+.cf-immersive-copy{padding:17px 18px 20px;min-width:0}
+.cf-immersive-tags{display:flex;gap:6px}
+.cf-immersive-tags>span{padding:4px 7px;border-radius:6px;background:#ffffff29;font-size:10px}
+.cf-immersive-copy h3{margin:8px 0;font-size:21px;line-height:1.3;color:#fff}
+.cf-template-description{font-size:12px;line-height:1.6}
+.cf-template-description summary{cursor:pointer}
+.cf-template-description p{margin:5px 0 0;color:#f0f0e9}
+#cf-report-feedback{margin:6px 0 0;font-size:12px;color:var(--brand)}
+#cf-report-feedback:empty{display:none}
+.commerce-detail-mode .cf-footer{background:#171813;border-color:#ffffff20}
+#cf-report-form{display:grid;gap:6px;margin-bottom:10px;font-size:12px}
+#cf-report-reason{width:100%;min-height:40px;padding:6px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit}
