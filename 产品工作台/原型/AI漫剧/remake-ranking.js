@@ -52,7 +52,7 @@ function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
      <p class="remake-board-category">${item.category}</p>
      <p class="remake-board-description">${item.description}</p>
      <div class="shelf-action-row">
-      ${key==='comic'?'<div class="shelf-income" title="原型演示金额"><span>预估收益</span><b>¥14,168</b></div>':''}
+      <div class="shelf-income" title="原型演示金额"><span>预估收益</span><b>¥14,168</b></div>
       <button type="button" class="shelf-create" data-rank-board="${key}" data-rank-item="${index}" aria-label="立即复刻${item.title}">立即复刻</button>
      </div>
     </div>
