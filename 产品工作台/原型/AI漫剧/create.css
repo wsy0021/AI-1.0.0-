@@ -58,3 +58,5 @@
 .comic-episode-setting[open]>summary>span:last-child{transform:rotate(90deg);background:var(--brand-soft)}
 .comic-episode-controls{border:0;margin:0;padding:0 0 8px;min-width:0}
 .comic-episode-controls:disabled{opacity:.65}
+
+.comic-locale-layer .output-setting-hint{margin:0 0 12px;color:#686e60;font-size:12px;line-height:1.5}

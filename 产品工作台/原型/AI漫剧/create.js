@@ -39,17 +39,27 @@ function comicOutputMarkup(){
     </fieldset>
    </details><p id="drama-range" class="drama-range" aria-live="polite"></p>`;
   }
-  return `<button type="button" class="comic-output-setting" data-comic-setting="${field}" aria-haspopup="dialog">${summary}</button>`;
+  return outputSettingRow('data-comic-setting',field,label,comicDraft[field]);
  }).join('');
+}
+
+function outputSettingRow(attribute,field,label,value){
+ return `<button type="button" class="comic-output-setting" ${attribute}="${field}" aria-haspopup="dialog"><span>${label}</span><strong>${value}</strong><span aria-hidden="true">›</span></button>`;
 }
 
 function openComicSetting(trigger){
  const field=trigger.dataset.comicSetting;
- const {label,options,display}=comicOutputSettings[field];
  const draft=comicDraft;
- const current=draft[field];
+ openOutputSetting(trigger,comicOutputSettings[field],draft[field],value=>{
+  draft[field]=value;
+  trigger.dispatchEvent(new Event('change',{bubbles:true}));
+ });
+}
+
+function openOutputSetting(trigger,{label,options,display,hint},current,onSelect){
  const layer=cfModal('选择'+label,`
   <button type="button" class="comic-locale-close" aria-label="关闭">×</button>
+  ${hint?`<p class="output-setting-hint">${hint}</p>`:''}
   <div class="comic-locale-options" role="group" aria-label="${label}">
    ${options.map(value=>`<button type="button" data-setting-value="${value}" aria-pressed="${value===current}">${display?.[value]||value}</button>`).join('')}
   </div>`,'');
@@ -62,9 +72,8 @@ function openComicSetting(trigger){
  layer.querySelector('.comic-locale-close').onclick=close;
  layer.onclick=event=>{if(event.target===layer)close();};
  function select(value){
-  draft[field]=value;
   trigger.querySelector('strong').textContent=value;
-  trigger.dispatchEvent(new Event('change',{bubbles:true}));
+  onSelect(value);
   close();
  }
  layer.querySelectorAll('[data-setting-value]').forEach(option=>{
