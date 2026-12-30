@@ -100,9 +100,8 @@ function cfTemplateDetail(i,source,returnToForm=null){
     <summary>模板简介</summary>
     <p>${flowEscape(cfTemplateText(i))}</p>
    </details>
-   <p id="cf-report-feedback" role="status"></p>
   </div>
- </section>`);
+ </section><div id="cf-report-feedback" class="cf-report-toast" role="status" aria-atomic="true"></div>`);
  comicDevice.classList.add('commerce-detail-mode');
  setNav(1);
  sub.querySelector('.subhead').insertAdjacentHTML('beforeend','<button type="button" id="cf-report-template">举报</button>');
@@ -121,24 +120,23 @@ function cfTemplateDetail(i,source,returnToForm=null){
  };
 }
 
+let cfReportToastTimer;
 function cfReportTemplate(template){
- const layer=cfModal('举报素材','<p>请选择举报原因。</p><form id="cf-report-form"><label for="cf-report-reason">举报原因</label><select id="cf-report-reason" required><option value="">请选择</option><option>内容不当</option><option>涉嫌侵权</option><option>误导或虚假宣传</option><option>其他</option></select></form><small>原型演示，举报记录仅保存在当前浏览器。</small><p id="cf-report-error" role="status"></p>','<button type="button" class="cf-secondary" id="cf-report-cancel">取消</button><button type="submit" form="cf-report-form">提交举报</button>');
- layer.querySelector('#cf-report-cancel').onclick=()=>layer.close();
- layer.onclick=event=>{if(event.target===layer)layer.close();};
- layer.querySelector('#cf-report-form').onsubmit=event=>{
-  event.preventDefault();
+ const toast=sub.querySelector('#cf-report-feedback');
+ let message='举报成功，我们后续会减少相关内容的推荐';
+ if(!reviewScenario){
   try{
    const key='comic-commerce-reports';
    const reports=JSON.parse(localStorage.getItem(key)||'[]');
-   reports.push({template:template.name,reason:layer.querySelector('select').value,createdAt:Date.now()});
-   if(!reviewScenario)localStorage.setItem(key,JSON.stringify(reports));
+   reports.push({template:template.name,createdAt:Date.now()});
+   localStorage.setItem(key,JSON.stringify(reports));
   }catch{
-   layer.querySelector('#cf-report-error').textContent='举报记录保存失败，请重试。';
-   return;
+   message='举报记录保存失败，请重试';
   }
-  layer.close();
-  sub.querySelector('#cf-report-feedback').textContent='举报已记录';
- };
+ }
+ clearTimeout(cfReportToastTimer);
+ toast.textContent=message;
+ cfReportToastTimer=setTimeout(()=>{toast.textContent='';},3200);
 }
 
 function cfFooter(html){document.querySelector('#cf-footer')?.remove();comicDevice.insertAdjacentHTML('beforeend',`<div id="cf-footer" class="cf-footer">${html}</div>`);}

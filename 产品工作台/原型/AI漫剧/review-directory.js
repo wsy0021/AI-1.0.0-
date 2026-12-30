@@ -1,7 +1,7 @@
 const reviewDirectory=document.querySelector('#review-directory');
 const reviewGroups=[
  ['AI 带货',[
-  ['commerce-home','带货首页'],['commerce-detail','模板详情'],['commerce-report','素材举报'],
+  ['commerce-home','带货首页'],['commerce-detail','模板详情'],['commerce-report','举报成功提示'],
   ['commerce-tools','全部创作工具'],['commerce-form','一键复刻 · 生成页'],['commerce-settings','生成设置弹层'],
   ['commerce-ready','已填示例 · 体验提交'],['commerce-consent','生成前确认'],
   ['commerce-running','我的视频 · 生成中'],
