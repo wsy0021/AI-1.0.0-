@@ -9,6 +9,21 @@ function remakeRankingMaterial(index){
  return {title:item.title, category:item.tags.join(' · '), description:item.plot, art:item.art};
 }
 
+function syncRemakeRankingNavigation(){
+ const navigation=sub.querySelector('.remake-ranking-navigation');
+ if(!navigation||sub.classList.contains('hidden'))return;
+ const pinned=navigation.getBoundingClientRect().top<=screen.getBoundingClientRect().top+0.5;
+ const create=navigation.querySelector('.remake-ranking-create');
+ if(!pinned&&document.activeElement===create){
+  navigation.querySelector('[aria-selected="true"]').focus({preventScroll:true});
+ }
+ navigation.classList.toggle('is-pinned',pinned);
+ create.hidden=!pinned;
+}
+
+screen.addEventListener('scroll',syncRemakeRankingNavigation,{passive:true});
+window.addEventListener('resize',syncRemakeRankingNavigation);
+
 function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
  const featured=remakeRankingMaterial(0);
  showSub('爆款素材榜', `<div class="remake-ranking">
@@ -25,7 +40,7 @@ function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
    <div class="remake-ranking-tabs" role="tablist" aria-label="素材榜分类">
    ${remakeBoards.map(board=>`<button type="button" id="remake-tab-${board.key}" role="tab" data-ranking-tab="${board.key}" aria-controls="remake-ranking-list">${board.title}</button>`).join('')}
    </div>
-   <button type="button" class="remake-ranking-create">立即创作</button>
+   <button type="button" class="remake-ranking-create" hidden>立即创作</button>
   </div>
   <section id="remake-ranking-list" role="tabpanel"></section>
  </div>`);
@@ -72,7 +87,11 @@ function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
   tabs[next].focus();
  };
  selectBoard(selectedBoard);
- screen.scrollTop=scroll;
+ const navigation=sub.querySelector('.remake-ranking-navigation');
+ screen.scrollTop=scroll==='pinned'
+  ? Math.ceil(navigation.getBoundingClientRect().top-screen.getBoundingClientRect().top)
+  : scroll;
+ syncRemakeRankingNavigation();
  const entryKey=button=>button.closest('.remake-ranking-banner')?'banner':[
   button.dataset.rankBoard,button.dataset.rankItem,button.hasAttribute('data-rank-preview')?'preview':'create'
  ].join('-');

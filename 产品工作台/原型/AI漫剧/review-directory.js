@@ -8,7 +8,7 @@ const reviewGroups=[
   ['commerce-failed','我的视频 · 生成失败'],['commerce-failed-result','视频作品 · 失败页'],['commerce-retry','失败 · 调整后重试'],
   ['commerce-done','我的视频 · 已完成'],['commerce-notice','带货首页 · 完成提醒'],['commerce-result','视频作品 · 完成页']]],
  ['AI 漫剧与短剧',[
-  ['home','漫剧首页'],['ranking','爆款素材榜'],['comic-detail','漫剧模板详情'],['income','收益说明'],
+  ['home','漫剧首页'],['ranking','爆款素材榜'],['ranking-pinned','爆款素材榜 · Tab 吸顶'],['comic-detail','漫剧模板详情'],['income','收益说明'],
   ['comic-form','AI 漫剧 · 生成页'],['short-form','AI 短剧 · 生成页'],['comic-settings','成片设置弹层'],
   ['drama-running','我的剧集 · 生成中'],['drama-unknown','我的剧集 · 状态待更新'],
   ['drama-failed','我的剧集 · 生成失败'],['drama-done','我的剧集 · 已完成'],
@@ -104,6 +104,7 @@ async function openReviewScenario(id){
    break;
   case 'home':goHome();break;
   case 'ranking':openRemakeRanking();break;
+  case 'ranking-pinned':openRemakeRanking('pinned');break;
   case 'comic-detail':openTemplateDetail(0);break;
   case 'income':goHome();reviewClick('[data-income-info]');break;
   case 'comic-form':case 'short-form':case 'comic-settings':
