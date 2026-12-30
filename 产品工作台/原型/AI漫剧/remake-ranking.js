@@ -29,16 +29,16 @@ function openRemakeRanking(scroll=0, returnEntry='', trackOffsets=[]){
    <h3 id="remake-board-${board.key}">${board.title}</h3>
    <ol tabindex="0" aria-labelledby="remake-board-${board.key}">${board.items.map((index, rank)=>{
     const item=remakeRankingMaterial(board.key,index);
-    return `<li>
-     <button type="button" class="remake-board-card" data-rank-board="${board.key}" data-rank-item="${index}" aria-label="复刻${item.title}">
-      <span class="remake-board-cover">
+    return `<li class="remake-board-card">
+     <button type="button" class="shelf-poster" data-rank-preview data-rank-board="${board.key}" data-rank-item="${index}" aria-label="预览${item.title}">
        <img src="assets/${item.art}" alt="" loading="lazy">
        <span class="remake-board-rank" aria-hidden="true">${rank+1}</span>
-      </span>
-      <strong>${item.title}</strong>
-      <small>${item.category}</small>
-      <span class="remake-board-action">做同款 <span aria-hidden="true">→</span></span>
+       <span class="shelf-poster-caption"><strong>${item.title}</strong><small>${item.category}</small></span>
+       <span class="shelf-preview-icon">${icon('play')}</span>
      </button>
+     <div class="shelf-action-row">
+      <button type="button" class="shelf-create" data-rank-board="${board.key}" data-rank-item="${index}" aria-label="立即复刻${item.title}">立即复刻</button>
+     </div>
     </li>`;
    }).join('')}</ol>
   </section>`).join('')}
@@ -56,16 +56,22 @@ function openRemakeRanking(scroll=0, returnEntry='', trackOffsets=[]){
    const index=Number(rankItem);
    const returnScroll=screen.scrollTop;
    const returnOffsets=tracks.map(track=>track.scrollLeft);
+   const preview=button.hasAttribute('data-rank-preview');
+   const returnToRanking=()=>openRemakeRanking(returnScroll,rankEntry,returnOffsets);
    if(rankBoard==='commerce'){
-    commerceEntry(commerceItems[index].name,{source:{kind:'remake-ranking',scroll:returnScroll,entry:rankEntry,trackOffsets:returnOffsets}});
+    commerceEntry(commerceItems[index].name,{preview,source:{kind:'remake-ranking',scroll:returnScroll,entry:rankEntry,trackOffsets:returnOffsets}});
     return;
    }
    const mode=rankBoard==='short'?'short':'remake';
-   if(!openDramaFromTemplate(index,mode))return;
-   sub.querySelector('.subhead [data-back]').onclick=event=>{
-    event.stopPropagation();
-    openRemakeRanking(returnScroll,rankEntry,returnOffsets);
+   const start=()=>{
+    if(!openDramaFromTemplate(index,mode))return;
+    sub.querySelector('.subhead [data-back]').onclick=event=>{
+     event.stopPropagation();
+     returnToRanking();
+    };
    };
+   if(preview)openTemplateDetail(index,{onBack:returnToRanking,onCreate:start});
+   else start();
   };
  }
  const back=sub.querySelector('.subhead [data-back]');
