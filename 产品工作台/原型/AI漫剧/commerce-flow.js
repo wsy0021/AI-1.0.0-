@@ -57,6 +57,7 @@ function cfCaptureSource(){
 }
 function cfReturn(source=cfSource){
  if(source?.kind==='my'){openMy();return;}
+ if(source?.kind==='remake-ranking'){openRemakeRanking(source.scroll,source.entry);return;}
  commerceFilter=source?.filter||source?.inspirationFilter||commerceFilter;
  openCommerce();
  requestAnimationFrame(()=>screen.scrollTop=source?.scroll||0);

@@ -53,8 +53,22 @@ submit.textContent='生成精彩剧情';document.querySelector('#comic-clear').a
 // 原有监听校验完成后仍通过统一提交函数，名称也在此做最终校验。
 form.addEventListener('submit',e=>{if(submit.disabled||!title.value.trim()){e.preventDefault();e.stopImmediatePropagation();refresh();}},{capture:true});
 };
+function openDramaFromTemplate(index,mode='remake'){
+ const template=templates[index],draft=comicEntryDrafts[mode];
+ if((draft.description.trim()||draft.name.trim())&&(draft.description!==template.plot||draft.name!==template.name.slice(0,30))&&!confirm('套用模板会替换当前草稿的标题和剧本，是否继续？'))return false;
+ dramaContext=null;
+ if(mode==='remake')remakeTemplate=index;
+ draft.name=template.name.slice(0,30);
+ draft.description=template.plot;
+ openComic(mode);
+ return true;
+}
 const baseDramaCreation=creation;
-creation=function(kind,i=null){dramaContext=null;if(kind==='template'&&Number.isInteger(i)&&templates[i]){const t=templates[i],draft=comicEntryDrafts.remake;if((draft.description.trim()||draft.name.trim())&&(draft.description!==t.plot||draft.name!==t.name.slice(0,30))&&!confirm('套用模板会替换复刻草稿的标题和剧本，是否继续？'))return;remakeTemplate=i;draft.name=t.name.slice(0,30);draft.description=t.plot;openComic('remake');return;}baseDramaCreation(kind,i);};
+creation=function(kind,i=null){
+ if(kind==='template'&&Number.isInteger(i)&&templates[i]){openDramaFromTemplate(i);return;}
+ dramaContext=null;
+ baseDramaCreation(kind,i);
+};
 showComicGeneration=function(){if(dramaSubmitting)return;const n=parseInt(comicDraft.episodes);if(!comicDraft.name.trim()||!comicDraft.description.trim()||!Number.isInteger(n)||n<1||n>40)return;dramaSubmitting=true;const input=flowClone(comicDraft),context=dramaContext,existing=context?dramaCollections.find(c=>c.id===context.collectionId):null;let next=flowClone(dramaCollections),collection=existing?next.find(c=>c.id===existing.id):{id:flowId(),title:input.name.trim(),kind:comicEntryMode==='short'?'short':'comic',template:comicEntryMode==='remake'?remakeTemplate:null,settings:input,createdAt:Date.now(),episodes:[]};if(!existing)next.unshift(collection);const stamp=Date.now();if(context?.type==='retry'){const ep=collection.episodes.find(e=>e.number===context.episodeNumber);if(!ep){dramaSubmitting=false;return;}ep.attempts=ep.attempts||[];ep.attempts.push({status:ep.status,input:ep.input,updatedAt:ep.updatedAt});ep.input=input;ep.status='running';ep.updatedAt=stamp;}else{const start=Math.max(0,...collection.episodes.map(e=>e.number))+1;for(let i=0;i<n;i++)collection.episodes.push({id:flowId(),number:start+i,status:'running',input:flowClone(input),attempts:[],updatedAt:stamp});}collection.updatedAt=stamp;if(!dramaPersist(next)){dramaSubmitting=false;dramaNotify('任务未能保存，尚未提交；输入已保留，请重试。');return;}dramaSubmitting=false;dramaContext=null;openMy('drama');document.querySelector('#drama-my-feedback').textContent='已提交 '+n+' 集，可在对应合集中查看生成状态。';};
 function dramaCollectionCover(collection,state){
  const template=templates[collection.template]??templates.find(item=>
