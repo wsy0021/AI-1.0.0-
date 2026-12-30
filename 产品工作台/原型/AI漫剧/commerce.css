@@ -58,10 +58,32 @@
 .compare-result>span{position:absolute;left:6px;bottom:6px;padding:3px 6px;border-radius:5px;background:#25251f99;color:#fff;font-size:9px;line-height:1.2}
 @media(max-width:380px){.commerce-results.comparison-layout{gap:9px}.commerce-results.comparison-layout .commerce-compare{gap:10px;padding:10px}.compare-source img{width:46px;height:54px}}
 
-.commerce-ranking{margin:0 12px 12px;padding:5px;background:#fff;border:1px solid #ead89b;border-radius:17px}
-.commerce-ranking-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 7px;margin-bottom:5px;border-radius:11px;background:linear-gradient(110deg,#ffe795,#ffefb8)}
-.commerce-ranking-heading h2{display:flex;align-items:center;gap:6px;margin:0;color:#44351a;font-size:16px;font-weight:700}
-.commerce-ranking-heading>span{color:#695020;font-size:11px}
+.commerce-ranking{margin:0 12px 12px;padding:5px;background:#fff;border:1px solid #c5df8a;border-radius:17px}
+.commerce-ranking-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;
+ padding:5px 6px;margin-bottom:5px;border-radius:11px;background:linear-gradient(108deg,#dff3ad,#c5ec77);
+}
+.commerce-ranking-heading h2{
+ display:flex;align-items:center;gap:7px;margin:0;color:#29351a;font-size:17px;
+ font-weight:800;letter-spacing:-.35px;white-space:nowrap;
+}
+.commerce-ranking-icon{
+ display:grid;place-items:center;width:25px;height:25px;border:2px solid #fff4db;border-radius:8px;
+ background:#ffa458;color:#442f1e;font-size:17px;line-height:1;transform:rotate(-8deg);
+ box-shadow:1px 2px 0 #687a3c;
+}
+.commerce-ranking-social,.commerce-ranking-avatars{display:flex;align-items:center}
+.commerce-ranking-social{gap:5px}
+.commerce-ranking-avatars img{
+ display:block;width:17px;height:17px;object-fit:cover;border:1px solid #fff8e1;
+ border-radius:50%;background:#e1ddc6;
+}
+.commerce-ranking-avatars img+img{margin-inline-start:-5px}
+.commerce-ranking-count{
+ padding:4px 6px;border-radius:20px;background:#ffffe8;color:#37421f;
+ font-size:10px;line-height:1.2;white-space:nowrap;
+}
+.commerce-ranking-count strong{color:#a34819;font-variant-numeric:tabular-nums}
 .commerce-ranking-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;list-style:none;margin:0;padding:0}
 .commerce-ranking-card{position:relative;display:block;width:100%;aspect-ratio:3/4;overflow:hidden;isolation:isolate;padding:0;border-radius:9px;background:#e9e5db}
 .commerce-ranking-card img{display:block;width:100%;height:100%;object-fit:cover}

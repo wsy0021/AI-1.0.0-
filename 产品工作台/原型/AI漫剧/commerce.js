@@ -14,8 +14,11 @@ function commerceRankingMarkup(){
  const rankedItems=[commerceItems[0],commerceItems[2],commerceItems[4]];
  return `<section class="commerce-ranking" aria-labelledby="commerce-ranking-title">
   <header class="commerce-ranking-heading">
-   <h2 id="commerce-ranking-title"><span class="commerce-hot-icon" aria-hidden="true">${icon('spark')}</span>热门榜单</h2>
-   <span>热门投放素材</span>
+   <h2 id="commerce-ranking-title"><span class="commerce-ranking-icon" aria-hidden="true">↓</span>热门榜单</h2>
+   <div class="commerce-ranking-social">
+    <span class="commerce-ranking-avatars" aria-hidden="true">${[0,1,2].map(i=>`<img src="assets/commerce/portraits/${i}.jpg" alt="" loading="lazy">`).join('')}</span>
+    <span class="commerce-ranking-count" title="示例创作人数"><strong>3,228</strong> 人创作同款</span>
+   </div>
   </header>
   <ol class="commerce-ranking-list">${rankedItems.map((item,rank)=>`
    <li>
