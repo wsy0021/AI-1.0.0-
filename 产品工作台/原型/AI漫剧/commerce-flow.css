@@ -109,25 +109,30 @@
  max-width:calc(100% - 108px);overflow:hidden;text-overflow:ellipsis;
 }
 .cf-failed-preview{
- position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;
- min-height:260px;height:clamp(260px,calc(100dvh - 232px),530px);
- margin:8px 0 14px;border-radius:20px;background:#33372c;color:#fff;
+ position:relative;overflow:hidden;margin:8px 0 12px;border-radius:20px;
+ background:#22241e;color:#fff;
 }
-.cf-failed-media,.cf-failed-media::after{position:absolute;inset:0;z-index:-1}
-.cf-failed-media img{width:100%;height:100%;object-fit:cover}
-.cf-failed-media::after{
- content:"";z-index:0;background:linear-gradient(165deg,#14181054,#151911d9);
+.cf-failed-media{
+ display:grid;place-items:center;height:clamp(210px,calc(100dvh - 294px),500px);
+}
+.cf-failed-media img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.cf-failed-preview figcaption{
+ position:absolute;top:10px;left:10px;padding:5px 8px;border-radius:7px;
+ background:#171b15d9;color:#fff;font-size:11px;line-height:1.4;
+}
+.cf-failed-placeholder{
+ display:grid;justify-items:center;gap:8px;color:#f1f1e7;font-size:13px;
 }
 .cf-failed-message{
- max-width:calc(100% - 32px);text-align:center;padding:20px 22px;
- background:#171b15b8;border:1px solid #ffffff2b;border-radius:16px;
+ display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:12px;
+ border:1px solid var(--brand-line);border-radius:14px;background:var(--brand-paper);color:var(--brand-text);
 }
 .cf-failed-icon{
- display:grid;place-items:center;width:34px;height:34px;margin:0 auto 10px;
- border-radius:10px;background:var(--brand);color:var(--brand-text);font-size:19px;font-weight:700;
+ flex:none;display:grid;place-items:center;width:34px;height:34px;
+ border-radius:10px;background:var(--brand-soft);color:var(--brand-text);font-size:19px;font-weight:700;
 }
-.cf-failed-message h3{margin:0;font-size:18px;line-height:1.4}
-.cf-failed-message p{margin:6px 0 0;color:#eeeee7;font-size:12px;line-height:1.55}
+.cf-failed-message h3{margin:0;font-size:15px;line-height:1.4}
+.cf-failed-message p{margin:3px 0 0;font-size:12px;line-height:1.45}
 .cf-failed-actions{display:grid;gap:8px}
 .cf-failed-actions button{min-height:44px;border-radius:22px;font-size:14px;font-weight:600}
 .cf-failed-actions #cf-retry{background:var(--brand);color:var(--brand-text)}

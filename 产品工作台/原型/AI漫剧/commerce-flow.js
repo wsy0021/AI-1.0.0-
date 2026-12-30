@@ -263,10 +263,16 @@ function cfOpenFailedTask(task){
  const template=cfTemplates[input.template];
  const cover=task.previewCover||(template?'assets/commerce/'+template.art:'');
  const category=cfFeatures[key].image?'image':'video';
- showSub(flowEscape(task.title||'未命名作品'),`<section class="cf-failed-preview" aria-labelledby="cf-failed-title">
-  <div class="cf-failed-media" aria-hidden="true"></div>
-  <div class="cf-failed-message">
-   <span class="cf-failed-icon" aria-hidden="true">!</span>
+ const hasPreview=!!cover||input.asset instanceof Blob;
+ showSub(flowEscape(task.title||'未命名作品'),`<figure class="cf-failed-preview">
+  <div class="cf-failed-media">
+   ${hasPreview?'':'<div class="cf-failed-placeholder"><span aria-hidden="true">'+icon('film')+'</span><span>暂无作品预览</span></div>'}
+  </div>
+  <figcaption>${hasPreview?'作品预览 · 参考素材':'作品预览'}</figcaption>
+ </figure>
+ <section class="cf-failed-message" aria-labelledby="cf-failed-title">
+  <span class="cf-failed-icon" aria-hidden="true">!</span>
+  <div>
    <h3 id="cf-failed-title">这次没能生成作品</h3>
    <p>素材和设置已保留，可调整后再试。</p>
   </div>
@@ -279,10 +285,10 @@ function cfOpenFailedTask(task){
  setNav(3);
  cfBack(()=>openMy(category));
  const media=sub.querySelector('.cf-failed-media');
- if(cover||input.asset instanceof Blob){
+ if(hasPreview){
   const image=document.createElement('img');
   image.src=cover||cfURL(input.asset);
-  image.alt='';
+  image.alt='本次创作的参考素材';
   media.append(image);
  }
  sub.querySelector('#cf-explore').onclick=()=>openCommerce();
