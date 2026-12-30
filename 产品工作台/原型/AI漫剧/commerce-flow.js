@@ -104,8 +104,37 @@ function cfTemplateDetail(i,source,returnToForm=null){
  </section><div id="cf-report-feedback" class="cf-report-toast" role="status" aria-atomic="true"></div>`);
  comicDevice.classList.add('commerce-detail-mode');
  setNav(1);
- sub.querySelector('.subhead').insertAdjacentHTML('beforeend','<button type="button" id="cf-report-template">举报</button>');
- sub.querySelector('#cf-report-template').onclick=()=>cfReportTemplate(template);
+ sub.querySelector('.subhead').insertAdjacentHTML('beforeend',`<div class="cf-detail-actions">
+  <button type="button" id="cf-detail-more" aria-label="更多操作" aria-expanded="false" aria-controls="cf-detail-options">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+  </button>
+  <div id="cf-detail-options" hidden><button type="button" id="cf-report-template">举报</button></div>
+ </div>`);
+ const actions=sub.querySelector('.cf-detail-actions');
+ const more=actions.querySelector('#cf-detail-more');
+ const options=actions.querySelector('#cf-detail-options');
+ const report=actions.querySelector('#cf-report-template');
+ const setOptions=open=>{
+  more.setAttribute('aria-expanded',String(open));
+  options.hidden=!open;
+ };
+ more.onclick=()=>{
+  setOptions(options.hidden);
+  if(!options.hidden)more.focus();
+ };
+ actions.onfocusout=event=>{
+  if(event.relatedTarget&&!actions.contains(event.relatedTarget))setOptions(false);
+ };
+ actions.onkeydown=event=>{
+  if(event.key!=='Escape'||options.hidden)return;
+  setOptions(false);
+  more.focus();
+ };
+ report.onclick=()=>{
+  more.focus();
+  setOptions(false);
+  cfReportTemplate(template);
+ };
  cfFooter('<button type="button" id="cf-use-template">一键复刻</button>');
  cfBack(()=>returnToForm?cfOpenForm(returnToForm,source):cfReturn(source));
  const use=document.querySelector('#cf-use-template');
@@ -119,6 +148,12 @@ function cfTemplateDetail(i,source,returnToForm=null){
   cfOpenForm(key,returnToForm?source:{kind:'commerce-template',index:i,parent:source});
  };
 }
+
+comicDevice.addEventListener('pointerdown',event=>{
+ const actions=sub.querySelector('.cf-detail-actions');
+ if(!actions||actions.contains(event.target))return;
+ actions.querySelector('#cf-detail-more[aria-expanded="true"]')?.click();
+});
 
 let cfReportToastTimer;
 function cfReportTemplate(template){

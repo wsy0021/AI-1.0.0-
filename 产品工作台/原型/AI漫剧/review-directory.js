@@ -1,7 +1,7 @@
 const reviewDirectory=document.querySelector('#review-directory');
 const reviewGroups=[
  ['AI 带货',[
-  ['commerce-home','带货首页'],['commerce-detail','模板详情'],['commerce-report','举报成功提示'],
+  ['commerce-home','带货首页'],['commerce-detail','模板详情'],['commerce-report-options','模板详情 · 更多操作'],['commerce-report','举报成功提示'],
   ['commerce-tools','全部创作工具'],['commerce-form','一键复刻 · 生成页'],['commerce-settings','生成设置弹层'],
   ['commerce-ready','已填示例 · 体验提交'],['commerce-consent','生成前确认'],
   ['commerce-running','我的视频 · 生成中'],
@@ -92,8 +92,12 @@ async function openReviewScenario(id){
  }
  switch(id){
   case 'commerce-home':openCommerce();break;
-  case 'commerce-detail':case 'commerce-report':
+  case 'commerce-detail':case 'commerce-report-options':case 'commerce-report':
    cfTemplateDetail(0,{kind:'commerce'});
+   if(id!=='commerce-detail'){
+    sub.querySelector('#cf-detail-more').focus({preventScroll:true});
+    reviewClick('#cf-detail-more');
+   }
    if(id==='commerce-report')reviewClick('#cf-report-template');
    break;
   case 'commerce-tools':cfOpenTools({kind:'commerce'});break;
