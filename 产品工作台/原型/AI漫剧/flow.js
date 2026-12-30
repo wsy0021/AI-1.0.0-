@@ -69,7 +69,7 @@ creation=function(kind,i=null){
  dramaContext=null;
  baseDramaCreation(kind,i);
 };
-showComicGeneration=function(){if(dramaSubmitting)return;const n=parseInt(comicDraft.episodes);if(!comicDraft.name.trim()||!comicDraft.description.trim()||!Number.isInteger(n)||n<1||n>40)return;dramaSubmitting=true;const input=flowClone(comicDraft),context=dramaContext,existing=context?dramaCollections.find(c=>c.id===context.collectionId):null;let next=flowClone(dramaCollections),collection=existing?next.find(c=>c.id===existing.id):{id:flowId(),title:input.name.trim(),kind:comicEntryMode==='short'?'short':'comic',template:comicEntryMode==='remake'?remakeTemplate:null,settings:input,createdAt:Date.now(),episodes:[]};if(!existing)next.unshift(collection);const stamp=Date.now();if(context?.type==='retry'){const ep=collection.episodes.find(e=>e.number===context.episodeNumber);if(!ep){dramaSubmitting=false;return;}ep.attempts=ep.attempts||[];ep.attempts.push({status:ep.status,input:ep.input,updatedAt:ep.updatedAt});ep.input=input;ep.status='running';ep.updatedAt=stamp;}else{const start=Math.max(0,...collection.episodes.map(e=>e.number))+1;for(let i=0;i<n;i++)collection.episodes.push({id:flowId(),number:start+i,status:'running',input:flowClone(input),attempts:[],updatedAt:stamp});}collection.updatedAt=stamp;if(!dramaPersist(next)){dramaSubmitting=false;dramaNotify('任务未能保存，尚未提交；输入已保留，请重试。');return;}dramaSubmitting=false;dramaContext=null;openMy('drama');document.querySelector('#drama-my-feedback').textContent='已提交 '+n+' 集，可在对应合集中查看生成状态。';};
+showComicGeneration=function(){if(dramaSubmitting)return;const n=parseInt(comicDraft.episodes);if(!comicDraft.name.trim()||!comicDraft.description.trim()||!Number.isInteger(n)||n<1||n>40)return;dramaSubmitting=true;const input=flowClone(comicDraft),context=dramaContext,existing=context?dramaCollections.find(c=>c.id===context.collectionId):null;let next=flowClone(dramaCollections),collection=existing?next.find(c=>c.id===existing.id):{id:flowId(),title:input.name.trim(),kind:comicEntryMode==='short'?'short':'comic',template:comicEntryMode==='remake'?remakeTemplate:null,settings:input,createdAt:Date.now(),episodes:[]};if(!existing)next.unshift(collection);const stamp=Date.now();if(context?.type==='retry'){const ep=collection.episodes.find(e=>e.number===context.episodeNumber);if(!ep){dramaSubmitting=false;return;}ep.attempts=ep.attempts||[];ep.attempts.push({status:ep.status,input:ep.input,updatedAt:ep.updatedAt});ep.input=input;ep.status='running';ep.updatedAt=stamp;ep.demoReadyAt=stamp+demoGenerationDelay;delete ep.completedAt;}else{const start=Math.max(0,...collection.episodes.map(e=>e.number))+1;for(let i=0;i<n;i++)collection.episodes.push({id:flowId(),number:start+i,status:'running',input:flowClone(input),attempts:[],updatedAt:stamp,demoReadyAt:stamp+demoGenerationDelay});}collection.updatedAt=stamp;if(!dramaPersist(next)){dramaSubmitting=false;dramaNotify('任务未能保存，尚未提交；输入已保留，请重试。');return;}dramaSubmitting=false;dramaContext=null;openMy('drama');document.querySelector('#drama-my-feedback').textContent='已提交 '+n+' 集，可在对应合集中查看生成状态。';};
 function dramaCollectionCover(collection,state){
  const template=templates[collection.template]??templates.find(item=>
   item.name===collection.title||item.plot===collection.episodes[0]?.input?.description
@@ -169,6 +169,27 @@ function openDramaCollection(id){
 }
 function openDramaEpisode(id,number){
  const c=dramaCollections.find(c=>c.id===id),ep=c?.episodes.find(e=>e.number===number);if(!ep)return;dramaCurrent=id;
+ if(ep.status==='done'){
+  const video=ep.videoUrl||ep.mediaUrl;
+  const template=templates[c.template]??templates.find(item=>item.name===c.title||item.plot===ep.input?.description);
+  openCompletedWork({
+   title:c.episodes.length>1?c.title+' · 第'+number+'集':c.title,
+   preview:template?'assets/'+template.art:'',video,
+   onBack:()=>dramaCollections.some(item=>item.id===id)?openDramaCollection(id):openMy('drama'),
+   onAgain:()=>continueDrama(id,number),
+   onSave:video?()=>{const link=document.createElement('a');link.href=video;link.download=c.title+'-第'+number+'集.mp4';link.click();}:null,
+   onRemove:()=>{
+    const next=flowClone(dramaCollections);
+    const collection=next.find(item=>item.id===id);
+    collection.episodes=collection.episodes.filter(item=>item.number!==number);
+    const saved=dramaPersist(collection.episodes.length?next:next.filter(item=>item.id!==id));
+    if(saved)renderTaskNotices();
+    return saved;
+   }
+  });
+  showDramaReview(id,number);
+  return;
+ }
  const videoUrl=ep.videoUrl||ep.mediaUrl;const statusText={running:'视频正在生成，完成后可在这里播放。',unknown:'暂未获得最新状态，请查询原任务。',failed:'本集生成失败，可调整后重试。',done:videoUrl?'成片已就绪，可以播放或下载。':'当前为原型完成态，尚无实际视频文件。'}[ep.status];
  showSub('第'+number+'集',`<section class="drama-video-player" aria-label="第${number}集视频播放">${videoUrl?`<video src="${flowEscape(videoUrl)}" controls playsinline preload="metadata"></video>`:`<div class="drama-player-empty"><span>${icon('film')}</span><strong>${ep.status==='running'?'视频生成中':ep.status==='failed'?'本集生成失败':ep.status==='unknown'?'等待状态确认':'等待成片文件'}</strong><small>${ep.status==='done'?'当前演示没有实际视频文件':'生成完成后可在此播放'}</small></div>`}</section><section class="drama-player-info"><h3>${flowEscape(c.title)}</h3><p>第${number}集 · ${statusText}</p></section><p id="drama-episode-feedback" class="drama-my-feedback" role="status"></p>`);
  comicDevice.classList.add('task-mode');setNav(3);
@@ -186,5 +207,5 @@ function openDramaEpisode(id,number){
 }
 const review=document.createElement('section');review.id='flow-review';review.className='flow-review';review.hidden=true;review.innerHTML='<strong>剧集生成演示</strong><p id="flow-review-task"></p><label>选择分集 <select id="drama-review-episode"></select></label><div><button data-flow-state="running">生成中</button><button data-flow-state="unknown">状态未知</button><button data-flow-state="failed">明确失败</button><button data-flow-state="done">完成</button></div><small>仅切换本机演示状态；未接生成或计费服务，不生成真实视频。</small><p id="flow-review-error" role="status"></p>';document.querySelector('.workspace').append(review);
 function showDramaReview(id,number){const c=dramaCollections.find(c=>c.id===id);review.hidden=false;document.querySelector('#flow-review-task').textContent=c.title;document.querySelector('#drama-review-episode').innerHTML=c.episodes.map(e=>`<option value="${e.number}" ${number===e.number?'selected':''}>第${e.number}集</option>`).join('');}
-review.addEventListener('click',e=>{const b=e.target.closest('[data-flow-state]');if(!b)return;const number=Number(document.querySelector('#drama-review-episode').value),next=flowClone(dramaCollections),c=next.find(c=>c.id===dramaCurrent),episode=c?.episodes.find(ep=>ep.number===number);if(!episode)return;episode.status=b.dataset.flowState;episode.updatedAt=Date.now();c.updatedAt=Date.now();if(!dramaPersist(next)){document.querySelector('#flow-review-error').textContent='状态未保存，请重试。';return;}if(comicDevice.classList.contains('task-mode'))openDramaEpisode(c.id,number);else openDramaCollection(c.id);});
+review.addEventListener('click',e=>{const b=e.target.closest('[data-flow-state]');if(!b)return;const number=Number(document.querySelector('#drama-review-episode').value),next=flowClone(dramaCollections),c=next.find(c=>c.id===dramaCurrent),episode=c?.episodes.find(ep=>ep.number===number);if(!episode)return;episode.status=b.dataset.flowState;delete episode.demoReadyAt;episode.updatedAt=Date.now();episode.completedAt=episode.status==='done'?episode.updatedAt:null;c.updatedAt=Date.now();if(!dramaPersist(next)){document.querySelector('#flow-review-error').textContent='状态未保存，请重试。';return;}renderTaskNotices();if(comicDevice.matches('.task-mode,.completed-work-mode'))openDramaEpisode(c.id,number);else openDramaCollection(c.id);});
 if(new URLSearchParams(location.search).get('page')==='create')openComic('comic');

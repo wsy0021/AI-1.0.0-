@@ -56,7 +56,7 @@ function cfReturn(source=cfSource){
  openCommerce();
  requestAnimationFrame(()=>screen.scrollTop=source?.scroll||0);
 }
-function cfCleanup(){cfView++;cfReading=0;cfCurrent=null;cfURLs.forEach(URL.revokeObjectURL);cfURLs=[];comicDevice.classList.remove('commerce-create-mode','commerce-task-mode');document.querySelector('#cf-footer')?.remove();document.querySelector('#cf-layer')?.remove();if(document.querySelector('#commerce-flow-review'))document.querySelector('#commerce-flow-review').hidden=true;}
+function cfCleanup(){cfView++;cfReading=0;cfCurrent=null;cfURLs.forEach(URL.revokeObjectURL);cfURLs=[];comicDevice.classList.remove('commerce-create-mode','commerce-task-mode','completed-work-mode');document.querySelector('#cf-footer')?.remove();document.querySelector('#cf-layer')?.remove();if(document.querySelector('#commerce-flow-review'))document.querySelector('#commerce-flow-review').hidden=true;}
 const cfShowSub=showSub,cfGoHome=goHome;
 showSub=function(title,body){cfCleanup();cfShowSub(title,body);};
 goHome=function(){cfCleanup();cfGoHome();};
@@ -71,7 +71,7 @@ commerceEntry=async function(name,options={}){
  if(i>=0&&options.preview){cfTemplateDetail(i,source);return;}
  showSub('准备创作','<p class="cf-loading" role="status">正在恢复创作内容…</p>');setNav(1);const view=cfView;await cfReady;if(view!==cfView)return;
  if(!cfState.drafts[key])cfState.drafts[key]=cfBlank(key);
- const d=cfState.drafts[key];if(i>=0){const pending=cfState.tasks.find(t=>t.id===d.taskId&&['running','unknown'].includes(t.status));if(pending){cfOpenTask(pending.id);return;}if(!cfApplyTemplate(d,i))return cfOpenForm(key,source);}
+ const d=cfState.drafts[key];if(i>=0){const pending=cfState.tasks.find(t=>t.id===d.taskId&&['running','unknown'].includes(t.status));if(pending){openMy(cfFeatures[key].image?'image':'video');return;}if(!cfApplyTemplate(d,i))return cfOpenForm(key,source);}
  cfOpenForm(key,source);
 };
 function cfTemplateText(i,key){const texts={5:'彩妆产品摆放在明亮梳妆台上，镜头展示包装与色彩细节，再给出使用场景的画面，整体精致自然。',0:cfFeatures.selling.sample,1:'女孩走入花园，轻喷香水后停下脚步。镜头从人物转到香水瓶，柔和光线透过玻璃，展现瓶身与香气氛围。',2:'运动鞋置于简约展台，近景展示鞋面纹理与鞋底，再切换到上脚行走的画面，节奏轻快，突出轻盈质感。',3:'护肤品置于明亮洗手台，镜头从瓶身推近质地，展示使用步骤，画面自然清透，避免夸大功效。',4:'午后咖啡店里，主角结束忙碌的工作，捧起一杯咖啡慢慢放松。镜头转向杯身与细腻奶泡，呈现温暖日常。'};return texts[i]||cfFeatures[key||cfFeatureKey(cfTemplates[i].type)].sample;}
@@ -116,8 +116,8 @@ function cfRefresh(){if(!cfCurrent)return;const d=cfState.drafts[cfCurrent.key],
 function cfModal(title,body,actions){document.querySelector('#cf-layer')?.remove();const layer=document.createElement('div');layer.id='cf-layer';layer.className='cf-layer';layer.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="cf-modal-title"><h3 id="cf-modal-title">${title}</h3>${body}<div class="cf-modal-actions">${actions}</div></section>`;comicDevice.append(layer);const restore=document.activeElement;layer.close=()=>{layer.remove();if(restore?.isConnected)restore.focus();};layer.onkeydown=e=>{const els=[...layer.querySelectorAll('button,textarea,input,a')],first=els[0],last=els.at(-1);if(e.key==='Escape'){e.preventDefault();layer.close();}if(e.key==='Tab'){if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};layer.querySelector('button,textarea,input')?.focus();return layer;}
 function cfAI(d,f){if(!d.asset&&!(f.person&&d.person!==null)){cfFeedback('先上传素材或选择形象，再使用AI帮写。');return;}const layer=cfModal('AI帮写预览','<p>可编辑后采用，采用不会自动提交生成。</p><textarea id="cf-ai-result" maxlength="300" aria-label="帮写内容"></textarea><small>当前为离线示例，尚未连接AI服务。</small>','<button id="cf-ai-cancel">取消</button><button id="cf-ai-adopt">采用内容</button>');layer.querySelector('textarea').value=f.sample;layer.querySelector('#cf-ai-cancel').onclick=()=>layer.close();layer.querySelector('#cf-ai-adopt').onclick=()=>{const value=layer.querySelector('textarea').value;if(!value.trim())return;d.text=value;d.undo=null;document.querySelector('#cf-text').value=value;document.querySelector('#cf-undo').hidden=true;layer.close();cfRefresh();cfSaveDraft();};}
 let cfSubmitMode='normal';
-async function cfSubmit(d){const existing=cfState.tasks.find(t=>t.id===d.taskId&&['running','unknown'].includes(t.status));if(existing){cfOpenTask(existing.id);return;}if(cfBusy||cfReading||!cfValid(d))return;if(!cfState.consent){const layer=cfModal('生成前请确认','<p>请确认你有权使用所上传的素材与内容。AI生成结果可能存在偏差，请检查后再发布。</p>','<button id="cf-consent-cancel">暂不生成</button><button id="cf-consent-agree">同意并生成</button>');layer.querySelector('#cf-consent-cancel').onclick=()=>layer.close();layer.querySelector('#cf-consent-agree').onclick=()=>{layer.close();cfState.consent=true;cfSubmit(d);};return;}
- cfBusy=true;cfRefresh();document.querySelector('#cf-form')?.setAttribute('inert','');const source=cfCurrent?.source;const oldTask=d.taskId;try{if(cfSubmitMode==='failed'){cfFeedback('提交未成功，尚未创建任务。输入已保留，请重试。');return;}const task={id:flowId(),key:d.key,title:d.template!==null?cfTemplates[d.template]?.name:cfFeatures[d.key].name+' · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),status:cfSubmitMode==='unknown'?'unknown':'running',input:structuredClone(d),createdAt:Date.now(),source};d.taskId=task.id;cfState.tasks.unshift(task);if(cfSubmitMode==='storage'||!await cfPersist()){cfState.tasks=cfState.tasks.filter(t=>t.id!==task.id);d.taskId=oldTask;cfFeedback('任务未能保存，尚未提交。输入仍在，请释放存储空间后重试。');return;}cfOpenTask(task.id);}finally{cfBusy=false;document.querySelector('#cf-form')?.removeAttribute('inert');cfRefresh();}}
+async function cfSubmit(d){const category=cfFeatures[d.key].image?'image':'video';const existing=cfState.tasks.find(t=>t.id===d.taskId&&['running','unknown'].includes(t.status));if(existing){openMy(category);return;}if(cfBusy||cfReading||!cfValid(d))return;if(!cfState.consent){const layer=cfModal('生成前请确认','<p>请确认你有权使用所上传的素材与内容。AI生成结果可能存在偏差，请检查后再发布。</p>','<button id="cf-consent-cancel">暂不生成</button><button id="cf-consent-agree">同意并生成</button>');layer.querySelector('#cf-consent-cancel').onclick=()=>layer.close();layer.querySelector('#cf-consent-agree').onclick=()=>{layer.close();cfState.consent=true;cfSubmit(d);};return;}
+ cfBusy=true;cfRefresh();document.querySelector('#cf-form')?.setAttribute('inert','');const source=cfCurrent?.source;const oldTask=d.taskId;try{if(cfSubmitMode==='failed'){cfFeedback('提交未成功，尚未创建任务。输入已保留，请重试。');return;}const task={id:flowId(),key:d.key,title:d.template!==null?cfTemplates[d.template]?.name:cfFeatures[d.key].name+' · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),status:cfSubmitMode==='unknown'?'unknown':'running',demoReadyAt:cfSubmitMode==='normal'?Date.now()+demoGenerationDelay:null,input:structuredClone(d),createdAt:Date.now(),source};d.taskId=task.id;cfState.tasks.unshift(task);if(cfSubmitMode==='storage'||!await cfPersist()){cfState.tasks=cfState.tasks.filter(t=>t.id!==task.id);d.taskId=oldTask;cfFeedback('任务未能保存，尚未提交。输入仍在，请释放存储空间后重试。');return;}openMy(category);}finally{cfBusy=false;document.querySelector('#cf-form')?.removeAttribute('inert');cfRefresh();}}
 const cfStatePreview=new URLSearchParams(location.search).get('review')==='states';
 const cfPreviewTasks=cfStatePreview?[
  {key:'selling',title:'通勤包细节展示',art:'reference-bag.jpg'},
@@ -150,7 +150,35 @@ function cfStatePreviewPanel(key){
  });
 }
 
-function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks.find(t=>t.id===id);if(!t){openMy();return;}showSub(cfFeatures[t.key].name,`<section class="cf-task-state status-${t.status}"><span class="cf-task-symbol">${icon(t.status==='done'?'film':'spark')}</span><small>${cfStatus[t.status]}</small><h3>${flowEscape(t.title)}</h3><p>${{running:'正在制作，离开后可在“我的”查看进度。',unknown:'暂未获得最新结果，原任务已保留。请先查询状态。',failed:'本次生成未成功，素材与设置已保留。',done:'本次交互演示已完成，尚无实际生成文件。'}[t.status]}</p></section><section class="cf-task-summary"><h3>本次创作</h3><div id="cf-task-assets"></div><p>${flowEscape(t.input.text||'未填写补充要求')}</p><dl>${Object.entries(t.input.settings).filter(([k])=>!cfFeatures[t.key].image||k!=='duration').map(([k,v])=>`<div><dt>${cfSettingLabels[k]||flowEscape(k)}</dt><dd>${flowEscape(v)}</dd></div>`).join('')}</dl><small>任务 ${flowEscape(t.id.slice(0,8))}</small></section><p id="cf-task-feedback" class="cf-feedback" role="status"></p>`);comicDevice.classList.add('commerce-task-mode');setNav(3);cfSource=t.source;
+function cfOpenCompletedTask(task){
+ const image=!!cfFeatures[task.key].image;
+ const category=image?'image':'video';
+ const template=cfTemplates[task.input.template];
+ openCompletedWork({
+  title:task.title,preview:template?'assets/commerce/'+template.art:'',isImage:image,
+  onBack:()=>openMy(category),
+  onAgain:()=>{cfState.drafts[task.key]=cfBlank(task.key);cfOpenForm(task.key,{kind:'my'});},
+  onRemove:async()=>{
+   const index=cfState.tasks.indexOf(task);
+   if(index<0)return true;
+   cfState.tasks.splice(index,1);
+   if(await cfPersist()){renderTaskNotices();return true;}
+   cfState.tasks.splice(index,0,task);
+   return false;
+  }
+ });
+ if(!template&&task.input.asset instanceof Blob){
+  const preview=document.createElement('img');
+  preview.src=cfURL(task.input.asset);
+  preview.alt='参考素材';
+  const media=sub.querySelector('.completed-work-media');
+  media.replaceChildren(preview);
+  media.insertAdjacentHTML('beforeend','<small>参考素材</small>');
+ }
+ cfReviewTask(task.id);
+}
+
+function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks.find(t=>t.id===id);if(!t){openMy();return;}if(t.status==='done'&&!t.previewCover){cfOpenCompletedTask(t);return;}showSub(cfFeatures[t.key].name,`<section class="cf-task-state status-${t.status}"><span class="cf-task-symbol">${icon(t.status==='done'?'film':'spark')}</span><small>${cfStatus[t.status]}</small><h3>${flowEscape(t.title)}</h3><p>${{running:'正在制作，离开后可在“我的”查看进度。',unknown:'暂未获得最新结果，原任务已保留。请先查询状态。',failed:'本次生成未成功，素材与设置已保留。',done:'本次交互演示已完成，尚无实际生成文件。'}[t.status]}</p></section><section class="cf-task-summary"><h3>本次创作</h3><div id="cf-task-assets"></div><p>${flowEscape(t.input.text||'未填写补充要求')}</p><dl>${Object.entries(t.input.settings).filter(([k])=>!cfFeatures[t.key].image||k!=='duration').map(([k,v])=>`<div><dt>${cfSettingLabels[k]||flowEscape(k)}</dt><dd>${flowEscape(v)}</dd></div>`).join('')}</dl><small>任务 ${flowEscape(t.id.slice(0,8))}</small></section><p id="cf-task-feedback" class="cf-feedback" role="status"></p>`);comicDevice.classList.add('commerce-task-mode');setNav(3);cfSource=t.source;
  const myCategory=cfFeatures[t.key].image?'image':'video';
  const openTaskList=()=>openMy(myCategory);
  cfBack(openTaskList);
@@ -243,4 +271,4 @@ openMy=function(category){
 };
 const cfReview=document.createElement('section');cfReview.id='commerce-flow-review';cfReview.className='flow-review';cfReview.hidden=true;document.querySelector('.workspace').append(cfReview);
 function cfReviewForm(){cfReview.hidden=false;cfReview.innerHTML='<strong>带货流程评审</strong><p>提交反馈（仅本次评审）</p><label>提交结果 <select id="cf-review-submit"><option value="normal">正常提交</option><option value="failed">明确提交失败</option><option value="unknown">提交结果未知</option><option value="storage">本机存储失败</option></select></label><small>素材、参数为原型演示约定。未接AI生成、会员、积分或支付；不沿用旧产品价格与额度。草稿与任务仅保存在此浏览器，清除数据后会丢失。</small>';cfReview.querySelector('select').value=cfSubmitMode;cfReview.querySelector('select').onchange=e=>cfSubmitMode=e.target.value;}
-function cfReviewTask(id){cfReview.hidden=false;cfReview.innerHTML='<strong>带货任务演示</strong><p>切换当前任务状态</p><div>'+Object.entries(cfStatus).map(([key,v])=>`<button data-cf-state="${key}">${v}</button>`).join('')+'</div><small>仅变更本机演示状态，不生成真实视频或图片。结果未接实际媒体，播放、下载与其错误恢复留待接入后验证。</small><p id="cf-review-error" role="status"></p>';cfReview.querySelectorAll('[data-cf-state]').forEach(b=>b.onclick=async()=>{b.disabled=true;const task=cfState.tasks.find(t=>t.id===id),old=task.status;task.status=b.dataset.cfState;if(await cfPersist())cfOpenTask(id);else{task.status=old;document.querySelector('#cf-review-error').textContent='状态保存失败，请重试。';b.disabled=false;}});}
+function cfReviewTask(id){cfReview.hidden=false;cfReview.innerHTML='<strong>带货任务演示</strong><p>切换当前任务状态</p><div>'+Object.entries(cfStatus).map(([key,v])=>`<button data-cf-state="${key}">${v}</button>`).join('')+'</div><small>仅变更本机演示状态，不生成真实视频或图片。结果未接实际媒体，播放、下载与其错误恢复留待接入后验证。</small><p id="cf-review-error" role="status"></p>';cfReview.querySelectorAll('[data-cf-state]').forEach(b=>b.onclick=async()=>{b.disabled=true;const task=cfState.tasks.find(t=>t.id===id),old={status:task.status,demoReadyAt:task.demoReadyAt,completedAt:task.completedAt};task.status=b.dataset.cfState;task.demoReadyAt=null;task.completedAt=task.status==='done'?Date.now():null;if(await cfPersist()){renderTaskNotices();cfOpenTask(id);}else{Object.assign(task,old);document.querySelector('#cf-review-error').textContent='状态保存失败，请重试。';b.disabled=false;}});}

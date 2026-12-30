@@ -1,0 +1,30 @@
+[data-task-notice]:empty{display:none}
+.task-notice{
+ display:flex;align-items:center;gap:9px;width:calc(100% - 24px);min-height:48px;margin:8px 12px;
+ padding:6px 9px;border:1px solid var(--brand-line);border-radius:11px;background:var(--brand-wash);
+ color:var(--brand-text);text-align:left;
+}
+.task-notice-mark{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:50%;background:var(--brand-soft);font-weight:700}
+.task-notice-copy{display:grid;gap:2px;flex:1;min-width:0}
+.task-notice-copy strong{font-size:12px}
+.task-notice-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.task-notice-link{flex:none;font-size:11px;font-weight:650}
+.completed-work-mode #nav,.completed-work-mode #floating-tools{display:none}
+.completed-work-mode #sub{padding:0 16px 110px;background:var(--paper);min-height:100%}
+.completed-work-mode .subhead{
+ position:sticky;top:0;z-index:3;display:grid;grid-template-columns:40px minmax(0,1fr) 40px;
+ gap:0;margin:0 -16px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--paper);
+}
+.completed-work-mode .subhead h2{margin:0;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+.completed-work-delete{width:36px;height:36px;background:transparent;color:var(--brand-text)}
+.completed-work-delete svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.completed-work{text-align:center;padding:26px 0 12px}
+.completed-work-media{position:relative;width:min(100%,258px);margin:auto;aspect-ratio:9/16;max-height:56vh;border-radius:16px;overflow:hidden;background:#181918;color:#fff}
+.completed-work-media.is-image{aspect-ratio:1}
+.completed-work-media img,.completed-work-media video{display:block;width:100%;height:100%;object-fit:contain}
+.completed-work-media small{position:absolute;top:12px;left:12px;font-size:11px}
+.completed-work-placeholder{display:grid;height:100%;align-content:center;justify-items:center;gap:8px;color:#dedfd9;font-size:12px}
+.completed-work-placeholder svg{width:24px;height:24px}
+.completed-work h3{margin:16px 0 7px;font-size:18px}
+.completed-work p{margin:4px 0;color:#62685c;font-size:11px}
+.completed-work-mode #cf-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}
