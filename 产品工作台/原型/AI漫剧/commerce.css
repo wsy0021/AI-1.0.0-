@@ -93,4 +93,14 @@
  position:absolute;top:6px;left:6px;min-width:18px;padding:2px 4px;border-radius:5px;
  background:var(--brand-wash);color:var(--brand-text);font-size:10px;
 }
+.commerce-template-cover>.commerce-ranking-caption{
+ inset:auto 0 0;display:grid;gap:3px;padding:22px 8px 8px;border-radius:0;
+ background:linear-gradient(transparent,#171b1ae8 68%);
+}
+.commerce-ranking-caption strong{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+ font-size:12px;font-weight:650;line-height:1.35;
+}
+.commerce-ranking-caption small{font-size:9px;line-height:1.25;color:#fff}
+.commerce-ranking-list .commerce-template-info{padding:6px 8px}
 .commerce-ranking-list:focus-visible{outline:2px solid var(--brand-text);outline-offset:-2px}

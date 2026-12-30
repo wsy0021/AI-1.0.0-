@@ -14,11 +14,11 @@ function commerceTemplateMarkup(item,index,rank=null){
  return `<article class="commerce-template">
   <button type="button" class="commerce-template-cover" data-commerce-item="${index}" aria-label="查看${item.name}">
    <img src="assets/commerce/${item.art}" alt="" loading="lazy">
-   <span>${item.type}</span>
+   ${rank===null?`<span>${item.type}</span>`:`<span class="commerce-ranking-caption"><strong>${item.name}</strong><small>${item.type}</small></span>`}
    ${rank===null?'':`<b class="commerce-ranking-place" aria-hidden="true">${rank}</b>`}
   </button>
   <div class="commerce-template-info">
-   <h3>${item.name}</h3>
+   ${rank===null?`<h3>${item.name}</h3>`:''}
    <button type="button" data-commerce-item="${index}" aria-label="一键复刻：${item.name}">一键复刻 →</button>
   </div>
  </article>`;
