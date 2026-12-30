@@ -11,19 +11,21 @@
 .remake-ranking-banner h3{margin:0 0 4px;font-size:24px;line-height:1.2}
 .remake-ranking-banner>div>span{display:block;color:#f2efe9;font-size:11px}
 .remake-ranking-banner button{margin-top:12px;padding:0 12px;min-height:32px;border:0;border-radius:18px;background:var(--brand);color:#26331c;font-size:11px;font-weight:650}
-.remake-board{min-width:0;padding:12px;border:1px solid var(--line);border-radius:15px;background:var(--paper)}
-.remake-board h3{margin:0 0 10px;font-size:15px;color:var(--ink)}
-.remake-board ol{
- display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
- scrollbar-width:thin;scrollbar-color:var(--brand-line) transparent;list-style:none;margin:0;padding:0 0 3px;
-}
-.remake-board li{flex:0 0 calc((100% - 16px) / 2.5);min-width:0;scroll-snap-align:start}
-.remake-board-card{border-radius:12px;background:#f7f7f3;overflow:hidden}
+.remake-ranking-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:#eeeee7}
+.remake-ranking-tabs button{flex:1;min-height:39px;padding:4px;border-radius:9px;background:transparent;color:#545c4d;font-size:12px;font-weight:600;white-space:nowrap}
+.remake-ranking-tabs button[aria-selected=true]{background:var(--brand-soft);color:var(--brand-text)}
+.remake-board{display:grid;gap:9px;list-style:none;margin:0;padding:0}
+.remake-board-card{display:grid;grid-template-columns:clamp(76px,27%,96px) minmax(0,1fr);align-items:start;gap:10px;padding:9px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.remake-board-card .shelf-poster{border-radius:8px}
 .remake-board-card .shelf-poster img{display:block}
-.remake-board-card .shelf-poster-caption small{display:block;margin-top:2px;font-size:10px;line-height:1.4;color:#fff}
-.remake-board-card .shelf-action-row{justify-content:flex-end;padding:7px 5px}
+.remake-board-card .shelf-preview-icon{top:auto;bottom:6px;right:6px}
+.remake-board-rank{position:absolute;z-index:1;top:6px;left:6px;min-width:18px;padding:2px 4px;border-radius:4px;background:var(--brand-soft);color:var(--brand-text);font-size:10px;font-weight:700}
+.remake-board-copy{min-width:0}
+.remake-board-copy h3,.remake-board-copy p{margin:0}
+.remake-board-copy h3{font-size:14px;line-height:1.35;color:var(--ink)}
+.remake-board-copy .remake-board-category{margin-top:4px;font-size:10px;color:var(--brand-text)}
+.remake-board-copy .remake-board-description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;color:#5d6558;font-size:11px;line-height:1.45}
+.remake-board-card .shelf-action-row{justify-content:flex-end;gap:5px;padding:6px 0 0}
 .remake-board-card .shelf-action-row:has(.shelf-income){justify-content:space-between}
-.remake-board-rank{position:absolute;z-index:1;top:8px;left:8px;min-width:19px;padding:2px 4px;border-radius:4px;text-align:center;background:var(--brand-soft);color:var(--brand-text);font-size:10px;font-weight:700}
-
 .remake-board-card .shelf-income b{font-size:12px}
-.remake-board-card .shelf-create{padding-inline:5px;white-space:nowrap}
+.remake-board-card .shelf-create{height:30px;padding-inline:9px;white-space:nowrap}

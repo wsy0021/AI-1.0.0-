@@ -7,13 +7,13 @@ const remakeBoards = [
 function remakeRankingMaterial(board, index){
  if(board==='commerce'){
   const item=commerceItems[index];
-  return {title:item.name, category:item.category, art:'commerce/'+item.art};
+  return {title:item.name, category:item.category, description:cfTemplateText(index), art:'commerce/'+item.art};
  }
  const item=templates[index];
- return {title:item.title, category:item.tags[0], art:item.art};
+ return {title:item.title, category:item.tags.join(' · '), description:item.plot, art:item.art};
 }
 
-function openRemakeRanking(scroll=0, returnEntry='', trackOffsets=[]){
+function openRemakeRanking(scroll=0, returnEntry='', selectedBoard='comic'){
  const featured=remakeRankingMaterial('comic',0);
  showSub('爆款素材榜', `<div class="remake-ranking">
   <section class="remake-ranking-banner" aria-label="主推素材">
@@ -25,56 +25,83 @@ function openRemakeRanking(scroll=0, returnEntry='', trackOffsets=[]){
     <button type="button" data-rank-board="comic" data-rank-item="0">一键复刻 <span aria-hidden="true">→</span></button>
    </div>
   </section>
-  ${remakeBoards.map(board=>`<section class="remake-board" aria-labelledby="remake-board-${board.key}">
-   <h3 id="remake-board-${board.key}">${board.title}</h3>
-   <ol tabindex="0" aria-labelledby="remake-board-${board.key}">${board.items.map((index, rank)=>{
-    const item=remakeRankingMaterial(board.key,index);
-    return `<li class="remake-board-card">
-     <button type="button" class="shelf-poster" data-rank-preview data-rank-board="${board.key}" data-rank-item="${index}" aria-label="预览${item.title}">
-       <img src="assets/${item.art}" alt="" loading="lazy">
-       <span class="remake-board-rank" aria-hidden="true">${rank+1}</span>
-       <span class="shelf-poster-caption"><strong>${item.title}</strong><small>${item.category}</small></span>
-       <span class="shelf-preview-icon">${icon('play')}</span>
-     </button>
-     <div class="shelf-action-row">
-      ${board.key==='comic'?'<div class="shelf-income" title="原型演示金额"><span>预估收益</span><b>¥14,168</b></div>':''}
-      <button type="button" class="shelf-create" data-rank-board="${board.key}" data-rank-item="${index}" aria-label="立即复刻${item.title}">立即复刻</button>
-     </div>
-    </li>`;
-   }).join('')}</ol>
-  </section>`).join('')}
+  <div class="remake-ranking-tabs" role="tablist" aria-label="素材榜分类">
+   ${remakeBoards.map(board=>`<button type="button" id="remake-tab-${board.key}" role="tab" data-ranking-tab="${board.key}" aria-controls="remake-ranking-list">${board.title}</button>`).join('')}
+  </div>
+  <section id="remake-ranking-list" role="tabpanel"></section>
  </div>`);
  setNav(0);
- screen.scrollTop=scroll;
- const tracks=[...sub.querySelectorAll('.remake-board ol')];
- tracks.forEach((track,index)=>track.scrollLeft=trackOffsets[index]??0);
- const buttons=[...sub.querySelectorAll('[data-rank-board]')];
- for(const [position,button] of buttons.entries()){
-  button.dataset.rankEntry=String(position);
-  if(String(position)===returnEntry)button.focus({preventScroll:true});
-  button.onclick=()=>{
-   const {rankBoard,rankItem,rankEntry}=button.dataset;
-   const index=Number(rankItem);
-   const returnScroll=screen.scrollTop;
-   const returnOffsets=tracks.map(track=>track.scrollLeft);
-   const preview=button.hasAttribute('data-rank-preview');
-   const returnToRanking=()=>openRemakeRanking(returnScroll,rankEntry,returnOffsets);
-   if(rankBoard==='commerce'){
-    commerceEntry(commerceItems[index].name,{preview,source:{kind:'remake-ranking',scroll:returnScroll,entry:rankEntry,trackOffsets:returnOffsets}});
-    return;
-   }
-   const mode=rankBoard==='short'?'short':'remake';
-   const start=()=>{
-    if(!openDramaFromTemplate(index,mode))return;
-    sub.querySelector('.subhead [data-back]').onclick=event=>{
-     event.stopPropagation();
-     returnToRanking();
-    };
-   };
-   if(preview)openTemplateDetail(index,{onBack:returnToRanking,onCreate:start});
-   else start();
-  };
+ const tablist=sub.querySelector('.remake-ranking-tabs');
+ const tabs=[...tablist.querySelectorAll('button')];
+ const panel=sub.querySelector('#remake-ranking-list');
+ function selectBoard(key){
+  const board=remakeBoards.find(item=>item.key===key);
+  selectedBoard=key;
+  tabs.forEach(tab=>{
+   const selected=tab.dataset.rankingTab===key;
+   tab.setAttribute('aria-selected',String(selected));
+   tab.tabIndex=selected?0:-1;
+  });
+  panel.setAttribute('aria-labelledby','remake-tab-'+key);
+  panel.innerHTML=`<ol class="remake-board">${board.items.map((index,rank)=>{
+   const item=remakeRankingMaterial(key,index);
+   return `<li class="remake-board-card">
+    <button type="button" class="shelf-poster" data-rank-preview data-rank-board="${key}" data-rank-item="${index}" aria-label="预览${item.title}">
+     <img src="assets/${item.art}" alt="" loading="lazy">
+     <span class="remake-board-rank" aria-hidden="true">${rank+1}</span>
+     <span class="shelf-preview-icon">${icon('play')}</span>
+    </button>
+    <div class="remake-board-copy">
+     <h3>${item.title}</h3>
+     <p class="remake-board-category">${item.category}</p>
+     <p class="remake-board-description">${item.description}</p>
+     <div class="shelf-action-row">
+      ${key==='comic'?'<div class="shelf-income" title="原型演示金额"><span>预估收益</span><b>¥14,168</b></div>':''}
+      <button type="button" class="shelf-create" data-rank-board="${key}" data-rank-item="${index}" aria-label="立即复刻${item.title}">立即复刻</button>
+     </div>
+    </div>
+   </li>`;
+  }).join('')}</ol>`;
  }
+ tabs.forEach(tab=>tab.onclick=()=>selectBoard(tab.dataset.rankingTab));
+ tablist.onkeydown=event=>{
+  const index=tabs.indexOf(document.activeElement);
+  if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();
+  const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+  tabs[next].click();
+  tabs[next].focus();
+ };
+ selectBoard(selectedBoard);
+ screen.scrollTop=scroll;
+ const entryKey=button=>button.closest('.remake-ranking-banner')?'banner':[
+  button.dataset.rankBoard,button.dataset.rankItem,button.hasAttribute('data-rank-preview')?'preview':'create'
+ ].join('-');
+ const ranking=panel.closest('.remake-ranking');
+ [...ranking.querySelectorAll('[data-rank-board]')].find(button=>entryKey(button)===returnEntry)?.focus({preventScroll:true});
+ ranking.onclick=event=>{
+  const button=event.target.closest('[data-rank-board]');
+  if(!button)return;
+  const {rankBoard,rankItem}=button.dataset;
+  const index=Number(rankItem);
+  const source={kind:'remake-ranking',scroll:screen.scrollTop,entry:entryKey(button),board:selectedBoard};
+  const preview=button.hasAttribute('data-rank-preview');
+  const returnToRanking=()=>openRemakeRanking(source.scroll,source.entry,source.board);
+  if(rankBoard==='commerce'){
+   commerceEntry(commerceItems[index].name,{preview,source});
+   return;
+  }
+  const mode=rankBoard==='short'?'short':'remake';
+  const start=()=>{
+   if(!openDramaFromTemplate(index,mode))return;
+   sub.querySelector('.subhead [data-back]').onclick=event=>{
+    event.stopPropagation();
+    returnToRanking();
+   };
+  };
+  if(preview)openTemplateDetail(index,{onBack:returnToRanking,onCreate:start});
+  else start();
+ };
  const back=sub.querySelector('.subhead [data-back]');
  back.onclick=event=>{
   event.stopPropagation();
