@@ -47,14 +47,15 @@ function cfRenderSettings(draft,settings){
 function cfBlank(key){return {id:flowId(),key,text:'',asset:null,reference:null,person:null,model:null,template:null,settings:{model:cfFeatures[key].image?'标准':cfVideoModel,duration:'5秒',resolution:'720P',ratio:'9:16'},taskId:null,undo:null};}
 function cfFeatureKey(name){return Object.keys(cfFeatures).find(k=>cfFeatures[k].name===name)||'selling';}
 function cfCaptureSource(){
- return {kind:'commerce',scroll:screen.scrollTop,filter:commerceFilter};
+ return {kind:'commerce',scroll:screen.scrollTop,filter:commerceFilter,rankingScroll:sub.querySelector('.commerce-ranking-list')?.scrollLeft};
 }
 function cfReturn(source=cfSource){
  if(source?.kind==='my'){openMy();return;}
  if(source?.kind==='remake-ranking'){openRemakeRanking(source.scroll,source.entry,source.board);return;}
  commerceFilter=source?.filter||source?.inspirationFilter||commerceFilter;
  openCommerce();
- requestAnimationFrame(()=>screen.scrollTop=source?.scroll||0);
+ screen.scrollTop=source?.scroll||0;
+ sub.querySelector('.commerce-ranking-list').scrollLeft=source?.rankingScroll||0;
 }
 function cfCleanup(){cfView++;cfReading=0;cfCurrent=null;cfURLs.forEach(URL.revokeObjectURL);cfURLs=[];comicDevice.classList.remove('commerce-create-mode','commerce-task-mode','completed-work-mode');document.querySelector('#cf-footer')?.remove();document.querySelector('#cf-layer')?.remove();if(document.querySelector('#commerce-flow-review'))document.querySelector('#commerce-flow-review').hidden=true;}
 const cfShowSub=showSub,cfGoHome=goHome;
