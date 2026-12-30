@@ -28,3 +28,13 @@
 .completed-work h3{margin:16px 0 7px;font-size:18px}
 .completed-work p{margin:4px 0;color:#62685c;font-size:11px}
 .completed-work-mode #cf-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.completed-work-mode #completed-work-again,
+.completed-work-mode #completed-work-save:enabled{
+ background:var(--brand);color:var(--brand-text);
+}
+.completed-work-mode #cf-footer:has(#completed-work-save:enabled) #completed-work-again{
+ background:var(--brand-wash);color:var(--brand-text);border:1px solid var(--brand-line);
+}
+.completed-work-mode #completed-work-save:disabled{
+ background:#eeefec;color:#656a61;
+}
