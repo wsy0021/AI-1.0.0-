@@ -258,7 +258,45 @@ function cfOpenCompletedTask(task){
  cfReviewTask(task.id);
 }
 
-function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks.find(t=>t.id===id);if(!t){openMy();return;}if(t.status==='done'&&!t.previewCover){cfOpenCompletedTask(t);return;}showSub(cfFeatures[t.key].name,`<section class="cf-task-state status-${t.status}"><span class="cf-task-symbol">${icon(t.status==='done'?'film':'spark')}</span><small>${cfStatus[t.status]}</small><h3>${flowEscape(t.title)}</h3><p>${{running:'正在制作，离开后可在“我的”查看进度。',failed:'本次生成未成功，素材与设置已保留。',done:'本次交互演示已完成，尚无实际生成文件。'}[t.status]}</p></section><section class="cf-task-summary"><h3>本次创作</h3><div id="cf-task-assets"></div><p>${flowEscape(t.input.text||'未填写补充要求')}</p><dl>${Object.entries(t.input.settings).filter(([k])=>!cfFeatures[t.key].image||k!=='duration').map(([k,v])=>`<div><dt>${cfSettingLabels[k]||flowEscape(k)}</dt><dd>${flowEscape(v)}</dd></div>`).join('')}</dl><small>任务 ${flowEscape(t.id.slice(0,8))}</small></section><p id="cf-task-feedback" class="cf-feedback" role="status"></p>`);comicDevice.classList.add('commerce-task-mode');setNav(3);cfSource=t.source;
+function cfOpenFailedTask(task){
+ const {input,key}=task;
+ const template=cfTemplates[input.template];
+ const cover=task.previewCover||(template?'assets/commerce/'+template.art:'');
+ const category=cfFeatures[key].image?'image':'video';
+ showSub(flowEscape(task.title||'未命名作品'),`<section class="cf-failed-preview" aria-labelledby="cf-failed-title">
+  <div class="cf-failed-media" aria-hidden="true"></div>
+  <div class="cf-failed-message">
+   <span class="cf-failed-icon" aria-hidden="true">!</span>
+   <h3 id="cf-failed-title">这次没能生成作品</h3>
+   <p>素材和设置已保留，可调整后再试。</p>
+  </div>
+ </section>
+ <div class="cf-failed-actions">
+  <button type="button" id="cf-retry">调整后重新生成</button>
+  <button type="button" id="cf-explore">继续探索</button>
+ </div>`);
+ comicDevice.classList.add('commerce-task-mode');
+ setNav(3);
+ cfBack(()=>openMy(category));
+ const media=sub.querySelector('.cf-failed-media');
+ if(cover||input.asset instanceof Blob){
+  const image=document.createElement('img');
+  image.src=cover||cfURL(input.asset);
+  image.alt='';
+  media.append(image);
+ }
+ sub.querySelector('#cf-explore').onclick=()=>openCommerce();
+ sub.querySelector('#cf-retry').onclick=()=>{
+  if(task.previewCover){commerceEntry(cfFeatures[key].name);return;}
+  cfState.drafts[key]={...structuredClone(input),id:flowId(),taskId:null,undo:null};
+  cfSaveDraft();
+  cfOpenForm(key,{kind:'my'});
+ };
+ if(cfStatePreview)cfStatePreviewPanel(key);
+ else cfReviewTask(task.id);
+}
+
+function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks.find(t=>t.id===id);if(!t){openMy();return;}if(t.status==='failed'){cfOpenFailedTask(t);return;}if(t.status==='done'&&!t.previewCover){cfOpenCompletedTask(t);return;}showSub(cfFeatures[t.key].name,`<section class="cf-task-state status-${t.status}"><span class="cf-task-symbol">${icon(t.status==='done'?'film':'spark')}</span><small>${cfStatus[t.status]}</small><h3>${flowEscape(t.title)}</h3><p>${{running:'正在制作，离开后可在“我的”查看进度。',done:'本次交互演示已完成，尚无实际生成文件。'}[t.status]}</p></section><section class="cf-task-summary"><h3>本次创作</h3><div id="cf-task-assets"></div><p>${flowEscape(t.input.text||'未填写补充要求')}</p><dl>${Object.entries(t.input.settings).filter(([k])=>!cfFeatures[t.key].image||k!=='duration').map(([k,v])=>`<div><dt>${cfSettingLabels[k]||flowEscape(k)}</dt><dd>${flowEscape(v)}</dd></div>`).join('')}</dl><small>任务 ${flowEscape(t.id.slice(0,8))}</small></section><p id="cf-task-feedback" class="cf-feedback" role="status"></p>`);comicDevice.classList.add('commerce-task-mode');setNav(3);cfSource=t.source;
  const myCategory=cfFeatures[t.key].image?'image':'video';
  const openTaskList=()=>openMy(myCategory);
  cfBack(openTaskList);
@@ -270,8 +308,8 @@ function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks
   assets.append(image);
  }
  for(const slot of ['asset','reference'])if(t.input[slot]){const media=document.createElement(slot==='reference'?'video':'img');media.src=cfURL(t.input[slot]);media.alt=slot==='asset'?'本次上传图片':'本次参考视频';if(slot==='reference'){media.controls=true;media.muted=true;media.playsInline=true;}assets.append(media);}if(t.key==='presenter'&&t.input.personMode!=='upload'&&t.input.person!==null)assets.insertAdjacentHTML('beforeend',`<img src="assets/commerce/portraits/${t.input.person}.jpg" alt="本次口播形象">`);
- cfFooter(t.status==='failed'?'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-retry">调整后重试</button>':t.status==='done'?'<button class="cf-secondary" id="cf-new">再制作一个</button><button disabled>暂无文件可保存</button>':'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-explore">继续逛逛</button>');
- document.querySelector('#cf-my')?.addEventListener('click',openTaskList);document.querySelector('#cf-explore')?.addEventListener('click',()=>t.previewCover?commerceEntry(cfFeatures[t.key].name):cfReturn(t.source));document.querySelector('#cf-retry')?.addEventListener('click',()=>{if(t.previewCover){commerceEntry(cfFeatures[t.key].name);return;}cfState.drafts[t.key]={...structuredClone(t.input),id:flowId(),taskId:null,undo:null};cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});document.querySelector('#cf-new')?.addEventListener('click',()=>{if(t.previewCover){commerceEntry(cfFeatures[t.key].name);return;}cfState.drafts[t.key]=cfBlank(t.key);cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});if(cfStatePreview)cfStatePreviewPanel(t.key);
+ cfFooter(t.status==='done'?'<button class="cf-secondary" id="cf-new">再制作一个</button><button disabled>暂无文件可保存</button>':'<button class="cf-secondary" id="cf-my">我的作品</button><button id="cf-explore">继续逛逛</button>');
+ document.querySelector('#cf-my')?.addEventListener('click',openTaskList);document.querySelector('#cf-explore')?.addEventListener('click',()=>t.previewCover?commerceEntry(cfFeatures[t.key].name):cfReturn(t.source));document.querySelector('#cf-new')?.addEventListener('click',()=>{if(t.previewCover){commerceEntry(cfFeatures[t.key].name);return;}cfState.drafts[t.key]=cfBlank(t.key);cfSaveDraft();cfOpenForm(t.key,{kind:'my'});});if(cfStatePreview)cfStatePreviewPanel(t.key);
  else cfReviewTask(id);
 }
 

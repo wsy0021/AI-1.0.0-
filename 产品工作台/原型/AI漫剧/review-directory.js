@@ -5,7 +5,7 @@ const reviewGroups=[
   ['commerce-tools','全部创作工具'],['commerce-form','一键复刻 · 生成页'],['commerce-settings','生成设置弹层'],
   ['commerce-ready','已填示例 · 体验提交'],['commerce-consent','生成前确认'],
   ['commerce-running','我的视频 · 生成中'],
-  ['commerce-failed','我的视频 · 生成失败'],['commerce-retry','失败 · 调整后重试'],
+  ['commerce-failed','我的视频 · 生成失败'],['commerce-failed-result','视频作品 · 失败页'],['commerce-retry','失败 · 调整后重试'],
   ['commerce-done','我的视频 · 已完成'],['commerce-notice','带货首页 · 完成提醒'],['commerce-result','视频作品 · 完成页']]],
  ['AI 漫剧与短剧',[
   ['home','漫剧首页'],['ranking','爆款素材榜'],['comic-detail','漫剧模板详情'],['income','收益说明'],
@@ -67,13 +67,13 @@ async function reviewCommerceForm(ready=false){
 function reviewClick(selector){document.querySelector(selector).click();}
 async function openReviewScenario(id){
  await cfReady;
- const commerceStates={'commerce-running':'running','commerce-failed':'failed','commerce-retry':'failed','commerce-done':'done','commerce-notice':'done','commerce-result':'done'};
+ const commerceStates={'commerce-running':'running','commerce-failed':'failed','commerce-failed-result':'failed','commerce-retry':'failed','commerce-done':'done','commerce-notice':'done','commerce-result':'done'};
  const dramaStates={'drama-running':'running','drama-unknown':'unknown','drama-failed':'failed','drama-done':'done','drama-collection':'done','drama-manage':'done','drama-notice':'done','drama-result':'done'};
  if(commerceStates[id]){
   const task=reviewCommerceTask(commerceStates[id]);
   cfState.tasks=[task];
   if(id==='commerce-notice')openCommerce();
-  else if(id==='commerce-result'||id==='commerce-retry'){
+  else if(['commerce-result','commerce-failed-result','commerce-retry'].includes(id)){
    cfOpenTask(task.id);
    if(id==='commerce-retry')reviewClick('#cf-retry');
   }else openMy('video');
