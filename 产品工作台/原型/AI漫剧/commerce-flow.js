@@ -363,8 +363,102 @@ function cfSubmitLabel(feature){
  return feature.photoFirst?'生成':feature.image?'生成图片':'生成带货视频';
 }
 function cfRefresh(){if(!cfCurrent)return;const d=cfState.drafts[cfCurrent.key],btn=document.querySelector('#cf-submit');if(!btn)return;const task=cfState.tasks.find(t=>t.id===d.taskId&&t.status==='running');btn.disabled=cfBusy||cfReading>0||(!task&&!cfValid(d));btn.textContent=cfBusy?'正在提交…':cfReading?'正在读取素材…':task?'查看已提交任务':cfSubmitLabel(cfFeatures[d.key]);const count=document.querySelector('#cf-count');if(count)count.textContent=d.text.length+' / 300';}
-function cfModal(title,body,actions){document.querySelector('#cf-layer')?.remove();const layer=document.createElement('div');layer.id='cf-layer';layer.className='cf-layer';layer.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="cf-modal-title"><h3 id="cf-modal-title">${title}</h3>${body}<div class="cf-modal-actions">${actions}</div></section>`;comicDevice.append(layer);const restore=document.activeElement;layer.close=()=>{layer.remove();if(restore?.isConnected)restore.focus();};layer.onkeydown=e=>{const els=[...layer.querySelectorAll('button,textarea,input,select,a')],first=els[0],last=els.at(-1);if(e.key==='Escape'){e.preventDefault();layer.close();}if(e.key==='Tab'){if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};layer.querySelector('button,textarea,input,select')?.focus();return layer;}
-function cfAI(d,f){if(!(f.reference?d.reference:d.asset||(f.person&&d.person!==null))){cfFeedback(f.reference?'请先上传参考视频，再使用AI帮写。':'先上传素材或选择形象，再使用AI帮写。');return;}const layer=cfModal('AI帮写预览','<p>可编辑后采用，采用不会自动提交生成。</p><textarea id="cf-ai-result" maxlength="300" aria-label="帮写内容"></textarea><small>当前为离线示例，尚未连接AI服务。</small>','<button id="cf-ai-cancel">取消</button><button id="cf-ai-adopt">采用内容</button>');layer.querySelector('textarea').value=f.sample;layer.querySelector('#cf-ai-cancel').onclick=()=>layer.close();layer.querySelector('#cf-ai-adopt').onclick=()=>{const value=layer.querySelector('textarea').value;if(!value.trim())return;d.text=value;d.undo=null;document.querySelector('#cf-text').value=value;document.querySelector('#cf-undo').hidden=true;layer.close();cfRefresh();cfSaveDraft();};}
+function cfModal(title,body,actions){document.querySelector('#cf-layer')?.remove();const layer=document.createElement('div');layer.id='cf-layer';layer.className='cf-layer';layer.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="cf-modal-title"><h3 id="cf-modal-title">${title}</h3>${body}<div class="cf-modal-actions">${actions}</div></section>`;comicDevice.append(layer);const restore=document.activeElement;layer.close=()=>{layer.remove();if(restore?.isConnected)restore.focus();};layer.onkeydown=e=>{const els=[...layer.querySelectorAll('button,textarea,input,select,a')].filter(el=>!el.disabled&&!el.closest('[hidden]')),first=els[0],last=els.at(-1);if(e.key==='Escape'){e.preventDefault();layer.close();}if(e.key==='Tab'){if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};layer.querySelector('button:not([hidden]),textarea,input,select')?.focus();return layer;}
+async function cfDescribePhoto(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const image=new Image();
+  image.src=url;
+  await image.decode();
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=32;
+  const context=canvas.getContext('2d');
+  context.drawImage(image,0,0,32,32);
+  const pixels=context.getImageData(0,0,32,32).data;
+  let weight=0,brightness=0,warmth=0;
+  for(let i=0;i<pixels.length;i+=4){
+   const alpha=pixels[i+3]/255;
+   weight+=alpha;
+   brightness+=alpha*(0.2126*pixels[i]+0.7152*pixels[i+1]+0.0722*pixels[i+2]);
+   warmth+=alpha*(pixels[i]-pixels[i+2]);
+  }
+  if(!weight)throw Error('图片没有可见内容');
+  const ratio=image.naturalWidth/image.naturalHeight;
+  const framing=ratio>1.1?'横向构图':ratio<0.9?'竖向构图':'接近方形构图';
+  const light=brightness/weight>=160?'整体较明亮':brightness/weight<=85?'整体较暗':'整体明暗适中';
+  const tone=warmth/weight>18?'，画面偏暖':warmth/weight<-18?'，画面偏冷':'';
+  return `参考图为${framing}，${light}${tone}。`;
+ }finally{URL.revokeObjectURL(url);}
+}
+
+function cfAI(d,f){
+ if(!(f.reference?d.reference:d.asset||(f.person&&d.person!==null))){
+  cfFeedback(f.reference?'请先上传参考视频，再使用AI帮写。':'先上传素材或选择形象，再使用AI帮写。');
+  return;
+ }
+ if(cfReading){cfFeedback('请等待素材读取完成。');return;}
+ const photo=!f.reference&&d.asset;
+ const source=d.text.trim();
+ cfFeedback('');
+ const layer=cfModal('AI 帮写',`<div class="cf-ai-progress" role="status">
+  <span class="cf-work-spinner" aria-hidden="true"></span>
+  <p>${photo?'正在根据图片生成描述…':'正在生成描述…'}</p>
+ </div>
+ <div id="cf-ai-output" hidden>
+  <p>可先编辑，再使用这版。</p>
+  <textarea id="cf-ai-result" maxlength="300" aria-label="帮写描述"></textarea>
+  ${photo?'<small>原型根据图片构图、明暗和色调生成描述。</small>':''}
+ </div>`,
+ '<button type="button" id="cf-ai-cancel">取消</button><button type="button" id="cf-ai-retry" hidden>重试</button><button type="button" id="cf-ai-adopt" hidden>使用这版</button>');
+ const progress=layer.querySelector('.cf-ai-progress');
+ const status=progress.querySelector('p');
+ const spinner=progress.querySelector('.cf-work-spinner');
+ const output=layer.querySelector('#cf-ai-output');
+ const result=layer.querySelector('textarea');
+ const cancel=layer.querySelector('#cf-ai-cancel');
+ const retry=layer.querySelector('#cf-ai-retry');
+ const apply=layer.querySelector('#cf-ai-adopt');
+ const generate=async()=>{
+  retry.hidden=true;
+  cancel.focus();
+  spinner.hidden=false;
+  status.textContent=photo?'正在根据图片生成描述…':'正在生成描述…';
+  try{
+   const [description]=await Promise.all([
+    photo?cfDescribePhoto(photo):f.sample,
+    new Promise(resolve=>setTimeout(resolve,800))
+   ]);
+   if(!layer.isConnected)return;
+   const direction=f.image
+    ? '保留图中主体的外观和比例，突出细节，背景简洁。'
+    : '先交代图中主体，再用近景展示细节，保持主体外观一致。';
+   result.value=(photo?[source,description,direction].filter(Boolean).join('\n'):source||description).slice(0,300);
+   progress.hidden=true;
+   output.hidden=false;
+   apply.hidden=false;
+  }catch{
+   if(!layer.isConnected)return;
+   spinner.hidden=true;
+   status.textContent='图片暂时无法分析，请重试或更换图片。';
+   retry.hidden=false;
+  }
+ };
+ cancel.onclick=()=>layer.close();
+ retry.onclick=generate;
+ result.oninput=()=>{apply.disabled=!result.value.trim();};
+ apply.onclick=()=>{
+  const value=result.value.trim();
+  if(!value)return;
+  d.text=value;
+  d.undo=null;
+  document.querySelector('#cf-text').value=value;
+  document.querySelector('#cf-undo').hidden=true;
+  layer.close();
+  cfRefresh();
+  cfSaveDraft();
+ };
+ generate();
+}
 let cfSubmitMode='normal',cfPhotoConsent=false;
 const cfPhotoConsentKey='comic-photo-ai-consent-v1';
 if(!reviewScenario){

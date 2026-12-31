@@ -3,7 +3,7 @@ const reviewGroups=[
  ['AI 带货',[
   ['commerce-home','带货首页'],['commerce-detail','模板详情'],['commerce-report-options','模板详情 · 更多操作'],['commerce-report','举报成功提示'],
   ['commerce-tools','全部创作工具'],['commerce-portrait-album','AI 写真 · 系统相册'],['commerce-portrait','AI 写真 · 选图后'],['commerce-portrait-running','我的图文 · 写真生成中'],['commerce-portrait-failed','AI 写真 · 生成失败'],['commerce-portrait-done','AI 写真 · 生成完成'],['commerce-performance-album','唱歌跳舞 · 系统相册'],['commerce-performance','唱歌跳舞 · 选图后'],['commerce-performance-running','我的视频 · 唱跳生成中'],['commerce-performance-failed','唱歌跳舞 · 生成失败'],['commerce-performance-done','唱歌跳舞 · 生成完成'],['commerce-form','一键复刻 · 生成页'],['commerce-settings','生成设置弹层'],
-  ['commerce-ready','已填示例 · 体验提交'],['commerce-consent','生成前确认'],
+  ['commerce-image-assist','AI 帮写 · 根据图片'],['commerce-ready','已填示例 · 体验提交'],['commerce-consent','生成前确认'],
   ['commerce-running','我的视频 · 生成中'],
   ['commerce-failed','我的视频 · 生成失败'],['commerce-failed-result','视频作品 · 失败页'],['commerce-retry','失败 · 调整后重试'],
   ['commerce-done','我的视频 · 已完成'],['commerce-notice','带货首页 · 完成提醒'],['commerce-result','视频作品 · 完成页']]],
@@ -53,7 +53,7 @@ function reviewDramaTask(status){
  return {id:'directory-drama',title,template:0,kind:'comic',settings:input,updatedAt:Date.now(),
   episodes:[{id:'directory-episode',number:1,status,input,completedAt:status==='done'?Date.now():null}]};
 }
-async function reviewCommerceForm(ready=false){
+async function reviewCommerceForm(ready=false,imageOnly=false){
  const draft=cfBlank('selling');
  cfApplyTemplate(draft,0);
  if(ready){
@@ -61,6 +61,7 @@ async function reviewCommerceForm(ready=false){
   if(!response.ok)throw Error('示例商品图加载失败');
   draft.asset=new File([await response.blob()],'通勤包示例.jpg',{type:'image/jpeg'});
  }
+ if(imageOnly)draft.text='';
  cfState.drafts.selling=draft;
  cfOpenForm('selling',{kind:'commerce-template',index:0,parent:{kind:'commerce'}});
 }
@@ -129,6 +130,7 @@ async function openReviewScenario(id){
    cfOpenPhotoPreparation(key,{kind:'commerce-tools',parent:{kind:'commerce'}});
    break;
   }
+  case 'commerce-image-assist':await reviewCommerceForm(true,true);break;
   case 'commerce-form':case 'commerce-settings':case 'commerce-ready':case 'commerce-consent':
    await reviewCommerceForm(['commerce-ready','commerce-consent'].includes(id));
    if(id==='commerce-settings')reviewClick('[data-cf-setting="model"]');
