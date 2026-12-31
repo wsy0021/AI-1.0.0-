@@ -92,7 +92,7 @@ function cfReturn(source=cfSource){
  screen.scrollTop=source?.scroll||0;
  sub.querySelector('.commerce-ranking-list').scrollLeft=source?.rankingScroll||0;
 }
-function cfCleanup(){cfView++;cfReading=0;cfCurrent=null;cfURLs.forEach(URL.revokeObjectURL);cfURLs=[];comicDevice.classList.remove('commerce-create-mode','commerce-task-mode','completed-work-mode','commerce-detail-mode');document.querySelector('#cf-footer')?.remove();document.querySelector('#cf-layer')?.remove();if(document.querySelector('#commerce-flow-review'))document.querySelector('#commerce-flow-review').hidden=true;}
+function cfCleanup(){comicDevice.querySelector('.cf-photo-album')?.close();cfView++;cfReading=0;cfCurrent=null;cfURLs.forEach(URL.revokeObjectURL);cfURLs=[];comicDevice.classList.remove('commerce-create-mode','commerce-task-mode','completed-work-mode','commerce-detail-mode');document.querySelector('#cf-footer')?.remove();document.querySelector('#cf-layer')?.remove();if(document.querySelector('#commerce-flow-review'))document.querySelector('#commerce-flow-review').hidden=true;}
 const cfShowSub=showSub,cfGoHome=goHome;
 showSub=function(title,body){cfCleanup();cfShowSub(title,body);};
 goHome=function(){cfCleanup();cfGoHome();};
@@ -215,50 +215,94 @@ function cfReportTemplate(template){
 function cfFooter(html){document.querySelector('#cf-footer')?.remove();comicDevice.insertAdjacentHTML('beforeend',`<div id="cf-footer" class="cf-footer">${html}</div>`);}
 function cfAssetMarkup(slot,label,required=true){return `<div class="cf-asset" data-cf-slot="${slot}"><div class="cf-asset-preview" id="cf-preview-${slot}"></div><label class="cf-upload" role="button" tabindex="0" for="cf-file-${slot}"><span>＋</span><strong>上传${label}${required?'':'（可选）'}</strong><small>${slot==='reference'?'MP4 / MOV · 3–15秒 · 50MB以内':'JPG / PNG / WebP · 5MB以内'}</small></label><input hidden id="cf-file-${slot}" type="file" accept="${slot==='reference'?'.mp4,.mov,video/mp4,video/quicktime':'image/jpeg,image/png,image/webp'}"><div class="cf-asset-actions" hidden><button type="button" data-cf-replace="${slot}">更换${label}</button><button type="button" data-cf-remove="${slot}">删除</button></div><p class="cf-asset-error" id="cf-error-${slot}" role="status"></p></div>`;}
 function cfPickPhoto(key,source,template=-1){
- document.querySelector('#cf-photo-picker')?.remove();
- const picker=document.createElement('input');
- picker.id='cf-photo-picker';
- picker.type='file';
- picker.accept='image/*';
- picker.hidden=true;
- const view=cfView;
+ if(comicDevice.querySelector('.cf-photo-album'))return;
+ const photos=[0,1,2,3].map(index=>({art:`portraits/${index}.jpg`}));
  const trigger=document.activeElement;
- picker.oncancel=()=>picker.remove();
- picker.onchange=async()=>{
-  const photo=picker.files?.[0];
-  picker.remove();
-  if(!photo||view!==cfView)return;
-  const preview=URL.createObjectURL(photo);
-  try{
-   const image=new Image();
-   image.src=preview;
-   if(photo.size>5*1024*1024)throw Error('照片需小于或等于 5 MB。');
-   try{await image.decode();}
-   catch{throw Error('无法读取这张照片，请选择其他照片。');}
-   await cfReady;
-  }catch(error){
-   if(view===cfView){
-    let notice=sub.querySelector('.cf-photo-picker-error');
-    if(!notice){
-     notice=document.createElement('p');
-     notice.className='cf-photo-picker-error';
-     notice.setAttribute('role','alert');
-     (trigger?.closest('.cf-tool-list')||sub).prepend(notice);
-    }
-    notice.textContent=error.message;
-   }
-   return;
-  }finally{URL.revokeObjectURL(preview);}
-  if(view!==cfView)return;
-  const draft=cfBlank(key);
-  if(template>=0)cfApplyTemplate(draft,template);
-  else draft.text=cfFeatures[key].sample;
-  draft.asset=photo;
-  cfState.drafts[key]=draft;
-  cfOpenPhotoPreparation(key,source);
+ const layer=document.createElement('section');
+ layer.className='cf-photo-album';
+ layer.setAttribute('role','dialog');
+ layer.setAttribute('aria-modal','true');
+ layer.setAttribute('aria-labelledby','cf-photo-album-title');
+ layer.innerHTML=`<header>
+  <button type="button" data-album-cancel>取消</button>
+  <h2 id="cf-photo-album-title">照片</h2>
+  <button type="button" data-album-add disabled>添加</button>
+ </header>
+ <div class="cf-photo-album-content">
+  <h3>最近项目</h3>
+  <p>选一张人物照片用于${cfFeatures[key].name}</p>
+  <div class="cf-photo-album-grid">${photos.map(({art},index)=>`
+   <button type="button" data-album-photo="${index}" aria-label="照片 ${index+1}" aria-pressed="false">
+    <img src="assets/commerce/${art}" alt=""><span aria-hidden="true">✓</span>
+   </button>`).join('')}
+  </div>
+  <p class="cf-photo-album-error" role="status"></p>
+ </div>`;
+ const siblings=[...comicDevice.children].filter(element=>!element.inert);
+ siblings.forEach(element=>element.inert=true);
+ comicDevice.append(layer);
+ const cancel=layer.querySelector('[data-album-cancel]');
+ const add=layer.querySelector('[data-album-add]');
+ const choices=[...layer.querySelectorAll('[data-album-photo]')];
+ let selected=null;
+ let loading=false;
+ layer.close=()=>{
+  layer.remove();
+  siblings.forEach(element=>element.inert=false);
+  trigger?.focus({preventScroll:true});
  };
- document.body.append(picker);
- picker.click();
+ cancel.onclick=()=>layer.close();
+ layer.onkeydown=event=>{
+  if(event.key==='Escape'){
+   event.preventDefault();
+   layer.close();
+  }
+  if(event.key!=='Tab')return;
+  const buttons=[...layer.querySelectorAll('button:enabled')];
+  const first=buttons[0],last=buttons.at(-1);
+  if(event.shiftKey&&document.activeElement===first){
+   event.preventDefault();
+   last.focus();
+  }else if(!event.shiftKey&&document.activeElement===last){
+   event.preventDefault();
+   first.focus();
+  }
+ };
+ for(const choice of choices){
+  choice.onclick=()=>{
+   if(loading)return;
+   selected=photos[Number(choice.dataset.albumPhoto)];
+   choices.forEach(button=>button.setAttribute('aria-pressed',String(button===choice)));
+   add.disabled=false;
+   add.textContent='添加 (1)';
+  };
+ }
+ add.onclick=async()=>{
+  if(!selected||loading)return;
+  loading=true;
+  add.disabled=true;
+  add.textContent='读取中…';
+  cancel.focus();
+  const error=layer.querySelector('.cf-photo-album-error');
+  error.textContent='';
+  try{
+   const [photo]=await Promise.all([cfExamplePhoto(selected),cfReady]);
+   if(!layer.isConnected)return;
+   const draft=cfBlank(key);
+   if(template>=0)cfApplyTemplate(draft,template);
+   else draft.text=cfFeatures[key].sample;
+   draft.asset=photo;
+   cfState.drafts[key]=draft;
+   layer.close();
+   cfOpenPhotoPreparation(key,source);
+  }catch{
+   error.textContent='照片读取失败，请重试。';
+   add.textContent='添加 (1)';
+   add.disabled=false;
+   loading=false;
+  }
+ };
+ cancel.focus();
 }
 
 function cfOpenPhotoPreparation(key,source){

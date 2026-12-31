@@ -182,7 +182,34 @@
  height:clamp(200px,calc(100dvh - 220px),620px);background:var(--brand-paper);
 }
 .cf-photo-preparation img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
-.cf-photo-picker-error{
- margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--brand-paper);
- color:var(--brand-text);font-size:12px;
+.cf-photo-album{
+ position:absolute;inset:40px 0 0;z-index:45;display:flex;flex-direction:column;
+ background:var(--paper);color:var(--ink);
 }
+.cf-photo-album>header{
+ display:grid;grid-template-columns:72px 1fr 72px;align-items:center;
+ min-height:54px;padding:0 8px;border-bottom:1px solid var(--line);
+}
+.cf-photo-album h2{margin:0;text-align:center;font-size:17px}
+.cf-photo-album>header button{
+ min-height:44px;padding:0 3px;background:transparent;color:var(--brand-text);font-size:14px;font-weight:600;
+}
+.cf-photo-album>header button:disabled{color:var(--muted)}
+.cf-photo-album-content{overflow:auto;padding:18px 12px}
+.cf-photo-album h3{margin:0 0 5px;font-size:21px}
+.cf-photo-album-content p{margin:0 0 14px;color:var(--muted);font-size:12px}
+.cf-photo-album-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.cf-photo-album-grid button{
+ position:relative;aspect-ratio:1;overflow:hidden;padding:0;border-radius:6px;background:var(--bg);
+}
+.cf-photo-album-grid img{display:block;width:100%;height:100%;object-fit:cover}
+.cf-photo-album-grid span{
+ display:none;position:absolute;right:5px;bottom:5px;width:23px;height:23px;place-items:center;
+ border-radius:50%;background:var(--brand);color:var(--brand-text);font-weight:700;
+}
+.cf-photo-album-grid button[aria-pressed=true]::after{
+ content:'';position:absolute;inset:0;border:2px solid var(--brand-strong);border-radius:inherit;
+}
+.cf-photo-album-grid button[aria-pressed=true] span{display:grid}
+.cf-photo-album button:focus-visible{outline:2px solid var(--brand-accent);outline-offset:-2px}
+.cf-photo-album-content .cf-photo-album-error:not(:empty){margin-top:12px;color:var(--money)}
