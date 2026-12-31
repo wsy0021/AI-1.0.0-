@@ -218,14 +218,7 @@ async function cfSubmit(d,confirmed=false){
  if(existing){openMy(category);return;}
  if(cfBusy||cfReading||!cfValid(d))return;
  if(!confirmed){
-  const feature=cfFeatures[d.key];
-  const materials=[];
-  if(feature.person&&d.personMode!=='upload')materials.push('所选口播形象');
-  else if(d.asset)materials.push('上传的'+feature.asset);
-  if(feature.reference&&d.reference)materials.push('参考视频');
-  if(feature.model)materials.push('所选模特');
-  if(d.text.trim())materials.push('填写的'+feature.text);
-  const layer=cfModal('确认本次 AI 生成',`<p>本次生成将使用${materials.join('、')}。请确认你有权使用这些内容。</p><small>当前仅模拟生成，素材与任务记录保存在此浏览器。</small>`,
+  const layer=cfModal('AI 创作提示','<p>本功能依托生成式人工智能模型提供技术支持，所生成的画面与视频均为虚拟创作，不代表真实情况或平台立场。使用前请您务必遵守相关法律法规，确保上传素材合法合规且不侵害他人肖像权与著作权，不得利用本服务从事任何违法违规行为。</p>',
    '<button type="button" id="cf-consent-cancel">取消</button><button type="button" id="cf-consent-agree">同意并生成</button>');
   layer.querySelector('#cf-consent-cancel').onclick=()=>layer.close();
   layer.querySelector('#cf-consent-agree').onclick=()=>{layer.close();cfSubmit(d,true);};
