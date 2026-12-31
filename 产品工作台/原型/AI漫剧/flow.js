@@ -14,7 +14,7 @@ for(const collection of dramaCollections){
 }
 function dramaPersist(next){if(reviewScenario){dramaCollections=next;return true;}try{localStorage.setItem('comic-drama-collections',JSON.stringify(next));dramaCollections=next;return true;}catch{return false;}}
 const flowShowSub=showSub,flowGoHome=goHome;
-function dramaLeave(){comicDevice.classList.remove('task-mode','collection-mode');document.querySelector('#task-footer')?.remove();document.querySelector('#drama-ai-layer')?.remove();const review=document.querySelector('#flow-review');if(review)review.hidden=true;}
+function dramaLeave(){comicDevice.classList.remove('task-mode','collection-mode');document.querySelector('#task-footer')?.remove();document.querySelector('#drama-ai-layer')?.close();const review=document.querySelector('#flow-review');if(review)review.hidden=true;}
 showSub=function(title,body){dramaLeave();flowShowSub(title,body);};
 goHome=function(){dramaContext=null;dramaLeave();flowGoHome();};
 function dramaNotify(message){let note=document.querySelector('#drama-form-feedback');if(!note){note=document.createElement('p');note.id='drama-form-feedback';note.className='flow-error';note.setAttribute('role','status');document.querySelector('#comic-footer').prepend(note);}note.textContent=message;}
@@ -59,74 +59,87 @@ document.querySelectorAll('[data-remake-template]').forEach(b=>b.onclick=()=>{co
 const helper=document.querySelector('#comic-inspire');
 helper.textContent='✧ AI帮写';
 helper.onclick=()=>{
- const originalTitle=title.value.trim();
- if(!originalTitle){dramaNotify('请先输入标题');title.focus();return;}
+ const original=script.value.trim();
+ const subject=title.value.trim();
+ if(!original&&!subject){dramaNotify('请先输入标题或创意描述');script.focus();return;}
+ if(original.length>=2000){dramaNotify('创意描述已满 2000 字，请精简后再试');script.focus();return;}
  if(document.querySelector('#drama-ai-layer'))return;
  const layer=document.createElement('div');
  layer.id='drama-ai-layer';
  layer.className='drama-ai-layer';
  layer.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="drama-ai-title">
-  <h3 id="drama-ai-title">AI 帮写</h3>
+  <header class="drama-ai-heading">
+   <h3 id="drama-ai-title">AI 帮写</h3>
+   <button type="button" id="drama-ai-cancel" aria-label="关闭 AI 帮写">×</button>
+  </header>
   <div class="drama-ai-progress" role="status">
    <span class="drama-episode-spinner" aria-hidden="true"></span>
-   <strong>正在生成剧本草稿…</strong>
-   <p>正在梳理故事结构</p>
+   <strong>正在优化创意描述…</strong>
   </div>
   <div class="drama-ai-result" hidden>
-   <p>可先编辑草稿，再填入创意剧本。</p>
-   <input id="drama-ai-name" maxlength="30" aria-label="剧本标题">
-   <textarea id="drama-ai-script" maxlength="2000" aria-label="剧本草稿"></textarea>
+   <p>已优化，可继续编辑</p>
+   <textarea id="drama-ai-script" maxlength="2000" aria-label="优化后的创意描述"></textarea>
   </div>
-  <div class="drama-ai-actions">
-   <button type="button" id="drama-ai-cancel">取消生成</button>
-   <button type="button" id="drama-ai-adopt" hidden>填入剧本</button>
+  <div class="drama-ai-actions" hidden>
+   <button type="button" id="drama-ai-regenerate">重新生成</button>
+   <button type="button" id="drama-ai-adopt">使用这版</button>
   </div>
  </section>`;
+ const background=[...comicDevice.children].filter(element=>!element.inert);
+ background.forEach(element=>element.inert=true);
  comicDevice.append(layer);
  const progress=layer.querySelector('.drama-ai-progress');
  const result=layer.querySelector('.drama-ai-result');
- const aiName=layer.querySelector('input');
- const aiScript=layer.querySelector('textarea');
+ const actions=layer.querySelector('.drama-ai-actions');
+ const description=layer.querySelector('textarea');
  const cancel=layer.querySelector('#drama-ai-cancel');
  const insert=layer.querySelector('#drama-ai-adopt');
- aiName.readOnly=locked;
- const updateInsert=()=>{insert.disabled=!aiName.value.trim()||!aiScript.value.trim();};
- result.addEventListener('input',updateInsert);
- const timer=setTimeout(()=>{
-  if(!layer.isConnected)return;
-  aiName.value=originalTitle;
-  aiScript.value='【开场】主角为完成一个重要约定来到陌生地点，却遇到意料之外的阻碍。\n【冲突】一条关键线索让主角重新审视身边的人。\n【结尾】正当答案即将揭晓，一位神秘来客推开了门。';
-  progress.hidden=true;
-  result.hidden=false;
-  cancel.textContent='取消';
-  insert.hidden=false;
-  updateInsert();
-  aiScript.focus({preventScroll:true});
- },2200);
- const close=()=>{
+ let timer, revision=0;
+ const updates=[
+  '开场先交代主角想达成的目标，用一个意外打破原有计划。让人物通过动作和对话作出选择，结尾用尚未解开的线索承接下一集。',
+  '从主角陷入两难的一刻开场，通过人物反应逐步揭开冲突的原因。结尾给出一次改变局势的反转，为下一集留下悬念。'
+ ];
+ const generate=()=>{
+  progress.hidden=false;
+  result.hidden=true;
+  actions.hidden=true;
+  cancel.focus({preventScroll:true});
+  timer=setTimeout(()=>{
+   const seed=original||(subject?`围绕《${subject}》展开故事。`:'');
+   description.value=(seed+'\n'+updates[revision++%updates.length]).slice(0,2000).trimEnd();
+   progress.hidden=true;
+   result.hidden=false;
+   actions.hidden=false;
+   insert.disabled=false;
+  },2200);
+ };
+ layer.close=()=>{
   clearTimeout(timer);
   layer.remove();
-  helper.focus({preventScroll:true});
+  background.forEach(element=>element.inert=false);
  };
- cancel.onclick=close;
+ const dismiss=()=>{layer.close();helper.focus({preventScroll:true});};
+ cancel.onclick=dismiss;
+ layer.onclick=event=>{if(event.target===layer)dismiss();};
+ layer.querySelector('#drama-ai-regenerate').onclick=generate;
+ description.oninput=()=>{insert.disabled=!description.value.trim();};
  insert.onclick=()=>{
-  if(insert.disabled)return;
-  if(!locked)title.value=aiName.value.trim();
-  script.value=aiScript.value.trim();
-  comicDraft.name=title.value;
-  comicDraft.description=script.value;
-  close();
+  const value=description.value.trim();
+  if(!value)return;
+  script.value=value;
+  comicDraft.description=value;
+  dismiss();
   refresh();
  };
  layer.onkeydown=event=>{
-  if(event.key==='Escape'){event.preventDefault();close();return;}
+  if(event.key==='Escape'){event.preventDefault();dismiss();return;}
   if(event.key!=='Tab')return;
-  const elements=[...layer.querySelectorAll('input,textarea,button:enabled')].filter(element=>!element.closest('[hidden]'));
+  const elements=[...layer.querySelectorAll('textarea,button:enabled')].filter(element=>!element.closest('[hidden]'));
   const first=elements[0],last=elements.at(-1);
   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
  };
- cancel.focus();
+ generate();
 };
 submit.textContent='生成精彩剧情';document.querySelector('#comic-clear').addEventListener('click',refresh);refresh();
 // 原有监听校验完成后仍通过统一提交函数，名称也在此做最终校验。

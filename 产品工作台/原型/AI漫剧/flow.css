@@ -48,3 +48,7 @@
 .drama-ai-progress strong{font-size:14px}
 .drama-ai-progress p{margin:0;color:var(--brand-muted)}
 .drama-ai-layer #drama-ai-adopt:disabled{background:var(--line);color:var(--muted)}
+
+.drama-ai-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.drama-ai-heading h3{margin:0}
+.drama-ai-layer .drama-ai-heading button{flex:none;width:40px;height:40px;font-size:22px}
