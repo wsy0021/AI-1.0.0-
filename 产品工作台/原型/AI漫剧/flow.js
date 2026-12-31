@@ -56,7 +56,78 @@ if(locked){
 }
 // 选用模板时带入标题与创意剧本；覆盖编辑内容先确认。
 document.querySelectorAll('[data-remake-template]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.remakeTemplate),t=templates[i];if((title.value.trim()||script.value.trim())&&(title.value!==t.name.slice(0,30)||script.value!==t.plot)&&!confirm('套用此模板会替换当前标题和创意剧本，其他设置保留。是否继续？'))return;remakeTemplate=i;title.value=t.name.slice(0,30);script.value=t.plot;comicDraft.name=title.value;comicDraft.description=script.value;document.querySelectorAll('[data-remake-template]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));refresh();});
-const helper=document.querySelector('#comic-inspire');helper.textContent='✧ AI帮写';helper.onclick=()=>{if(!title.value.trim()){dramaNotify('请先输入标题');title.focus();return;}const layer=document.createElement('div');layer.id='drama-ai-layer';layer.className='drama-ai-layer';layer.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="drama-ai-title"><h3 id="drama-ai-title">AI帮写预览</h3><p>当前为离线示例，采用后填入标题与剧本；未接AI服务。</p><input id="drama-ai-name" maxlength="30" aria-label="示例标题"><textarea id="drama-ai-script" aria-label="示例剧本"></textarea><div><button id="drama-ai-cancel">取消</button><button id="drama-ai-adopt">采用</button></div></section>';comicDevice.append(layer);const aiName=layer.querySelector('input'),aiScript=layer.querySelector('textarea');aiName.value=title.value.trim();aiScript.value='【开场】主角为完成一个重要约定来到陌生地点，却遇到意料之外的阻碍。\n【冲突】一条关键线索让主角重新审视身边的人。\n【结尾】正当答案即将揭晓，一位神秘来客推开了门。';if(locked)aiName.readOnly=true;const close=()=>{layer.remove();helper.focus();};layer.querySelector('#drama-ai-cancel').onclick=close;layer.querySelector('#drama-ai-adopt').onclick=()=>{if(!aiName.value.trim()||!aiScript.value.trim())return;if(!locked)title.value=aiName.value.trim();script.value=aiScript.value.slice(0,2000);comicDraft.name=title.value;comicDraft.description=script.value;close();refresh();};layer.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const els=[...layer.querySelectorAll('input,textarea,button')],first=els[0],last=els.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});aiScript.focus();};
+const helper=document.querySelector('#comic-inspire');
+helper.textContent='✧ AI帮写';
+helper.onclick=()=>{
+ const originalTitle=title.value.trim();
+ if(!originalTitle){dramaNotify('请先输入标题');title.focus();return;}
+ if(document.querySelector('#drama-ai-layer'))return;
+ const layer=document.createElement('div');
+ layer.id='drama-ai-layer';
+ layer.className='drama-ai-layer';
+ layer.innerHTML=`<section role="dialog" aria-modal="true" aria-labelledby="drama-ai-title">
+  <h3 id="drama-ai-title">AI 帮写</h3>
+  <div class="drama-ai-progress" role="status">
+   <span class="drama-episode-spinner" aria-hidden="true"></span>
+   <strong>正在生成剧本草稿…</strong>
+   <p>正在梳理故事结构</p>
+  </div>
+  <div class="drama-ai-result" hidden>
+   <p>可先编辑草稿，再填入创意剧本。</p>
+   <input id="drama-ai-name" maxlength="30" aria-label="剧本标题">
+   <textarea id="drama-ai-script" maxlength="2000" aria-label="剧本草稿"></textarea>
+  </div>
+  <div class="drama-ai-actions">
+   <button type="button" id="drama-ai-cancel">取消生成</button>
+   <button type="button" id="drama-ai-adopt" hidden>填入剧本</button>
+  </div>
+ </section>`;
+ comicDevice.append(layer);
+ const progress=layer.querySelector('.drama-ai-progress');
+ const result=layer.querySelector('.drama-ai-result');
+ const aiName=layer.querySelector('input');
+ const aiScript=layer.querySelector('textarea');
+ const cancel=layer.querySelector('#drama-ai-cancel');
+ const insert=layer.querySelector('#drama-ai-adopt');
+ aiName.readOnly=locked;
+ const updateInsert=()=>{insert.disabled=!aiName.value.trim()||!aiScript.value.trim();};
+ result.addEventListener('input',updateInsert);
+ const timer=setTimeout(()=>{
+  if(!layer.isConnected)return;
+  aiName.value=originalTitle;
+  aiScript.value='【开场】主角为完成一个重要约定来到陌生地点，却遇到意料之外的阻碍。\n【冲突】一条关键线索让主角重新审视身边的人。\n【结尾】正当答案即将揭晓，一位神秘来客推开了门。';
+  progress.hidden=true;
+  result.hidden=false;
+  cancel.textContent='取消';
+  insert.hidden=false;
+  updateInsert();
+  aiScript.focus({preventScroll:true});
+ },2200);
+ const close=()=>{
+  clearTimeout(timer);
+  layer.remove();
+  helper.focus({preventScroll:true});
+ };
+ cancel.onclick=close;
+ insert.onclick=()=>{
+  if(insert.disabled)return;
+  if(!locked)title.value=aiName.value.trim();
+  script.value=aiScript.value.trim();
+  comicDraft.name=title.value;
+  comicDraft.description=script.value;
+  close();
+  refresh();
+ };
+ layer.onkeydown=event=>{
+  if(event.key==='Escape'){event.preventDefault();close();return;}
+  if(event.key!=='Tab')return;
+  const elements=[...layer.querySelectorAll('input,textarea,button:enabled')].filter(element=>!element.closest('[hidden]'));
+  const first=elements[0],last=elements.at(-1);
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ };
+ cancel.focus();
+};
 submit.textContent='生成精彩剧情';document.querySelector('#comic-clear').addEventListener('click',refresh);refresh();
 // 原有监听校验完成后仍通过统一提交函数，名称也在此做最终校验。
 form.addEventListener('submit',e=>{if(submit.disabled||!title.value.trim()){e.preventDefault();e.stopImmediatePropagation();refresh();}},{capture:true});
