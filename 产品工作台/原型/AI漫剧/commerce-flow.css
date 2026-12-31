@@ -150,3 +150,33 @@
 .cf-failed-actions button{min-height:44px;border-radius:22px;font-size:14px;font-weight:600}
 .cf-failed-actions #cf-retry{background:var(--brand);color:var(--brand-text)}
 .cf-failed-actions #cf-explore{background:var(--brand-paper);color:var(--brand-text);border:1px solid var(--brand-line)}
+
+.cf-photo-ai{
+ margin-bottom:8px;padding:7px 10px;border-radius:9px;
+ background:var(--brand-wash);color:var(--brand-text);font-size:11px;text-align:left;
+}
+.device.commerce-task-mode #sub:has(>.cf-photo-wait){padding-bottom:20px}
+.cf-photo-wait{text-align:center;padding-top:10px}
+.cf-photo-wait-media{
+ position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;
+ height:clamp(200px,calc(100dvh - 300px),470px);border-radius:18px;background:var(--brand-wash);
+}
+.cf-photo-wait-media img{
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-2;
+}
+.cf-photo-wait-media:has(img)::after{content:'';position:absolute;inset:0;background:#20251c55;z-index:-1}
+.cf-photo-wait-media .cf-work-spinner{
+ width:38px;height:38px;border-width:3px;border-color:#ffffff8a;border-top-color:var(--brand-strong);
+}
+.cf-photo-wait h3{margin:16px 0 6px;font-size:18px}
+.cf-photo-wait p{margin:6px 0;font-size:12px;color:var(--brand-muted)}
+.cf-photo-wait button{
+ margin:12px 0 2px;width:100%;min-height:44px;border-radius:22px;
+ background:var(--brand-soft);color:var(--brand-text);font-weight:600;
+}
+.cf-photo-failure{
+ position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:16px;background:#171b158c;text-align:center;
+}
+.cf-photo-failure h3{margin:10px 0 4px;font-size:18px}
+.cf-photo-failure p{margin:0;font-size:12px}
