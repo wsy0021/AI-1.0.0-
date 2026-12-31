@@ -2,7 +2,7 @@ const reviewDirectory=document.querySelector('#review-directory');
 const reviewGroups=[
  ['AI 带货',[
   ['commerce-home','带货首页'],['commerce-detail','模板详情'],['commerce-report-options','模板详情 · 更多操作'],['commerce-report','举报成功提示'],
-  ['commerce-tools','全部创作工具'],['commerce-portrait-album','AI 写真 · 系统相册'],['commerce-portrait','AI 写真 · 选图后'],['commerce-portrait-running','AI 写真 · 生成中'],['commerce-portrait-failed','AI 写真 · 生成失败'],['commerce-portrait-done','AI 写真 · 生成完成'],['commerce-performance-album','唱歌跳舞 · 系统相册'],['commerce-performance','唱歌跳舞 · 选图后'],['commerce-performance-running','唱歌跳舞 · 生成中'],['commerce-performance-failed','唱歌跳舞 · 生成失败'],['commerce-performance-done','唱歌跳舞 · 生成完成'],['commerce-form','一键复刻 · 生成页'],['commerce-settings','生成设置弹层'],
+  ['commerce-tools','全部创作工具'],['commerce-portrait-album','AI 写真 · 系统相册'],['commerce-portrait','AI 写真 · 选图后'],['commerce-portrait-running','我的图文 · 写真生成中'],['commerce-portrait-failed','AI 写真 · 生成失败'],['commerce-portrait-done','AI 写真 · 生成完成'],['commerce-performance-album','唱歌跳舞 · 系统相册'],['commerce-performance','唱歌跳舞 · 选图后'],['commerce-performance-running','我的视频 · 唱跳生成中'],['commerce-performance-failed','唱歌跳舞 · 生成失败'],['commerce-performance-done','唱歌跳舞 · 生成完成'],['commerce-form','一键复刻 · 生成页'],['commerce-settings','生成设置弹层'],
   ['commerce-ready','已填示例 · 体验提交'],['commerce-consent','生成前确认'],
   ['commerce-running','我的视频 · 生成中'],
   ['commerce-failed','我的视频 · 生成失败'],['commerce-failed-result','视频作品 · 失败页'],['commerce-retry','失败 · 调整后重试'],
@@ -78,7 +78,8 @@ async function openReviewScenario(id){
   const task={id:id,key,title:item.name,status,input,createdAt:Date.now(),
    completedAt:status==='done'?Date.now():null,source:{kind:'commerce'}};
   cfState.tasks=[task];
-  cfOpenTask(task.id);
+  if(status==='running')openMy(cfFeatures[key].image?'image':'video');
+  else cfOpenTask(task.id);
   return;
  }
  const commerceStates={'commerce-running':'running','commerce-failed':'failed','commerce-failed-result':'failed','commerce-retry':'failed','commerce-done':'done','commerce-notice':'done','commerce-result':'done'};

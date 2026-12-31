@@ -376,7 +376,7 @@ async function cfSubmit(d,confirmed=false){
  const photoCreation=!!feature.photoFirst;
  const category=feature.image?'image':'video';
  const existing=cfState.tasks.find(task=>task.id===d.taskId&&task.status==='running');
- if(existing){if(photoCreation)cfOpenTask(existing.id);else openMy(category);return;}
+ if(existing){openMy(category);return;}
  if(cfBusy||cfReading||!cfValid(d))return;
  if(!confirmed&&(!photoCreation||!cfPhotoConsent)){
   const layer=cfModal(photoCreation?'使用须知':'AI 创作提示','<p>本功能依托生成式人工智能模型提供技术支持，所生成的画面与视频均为虚拟创作，不代表真实情况或平台立场。使用前请您务必遵守相关法律法规，确保上传素材合法合规且不侵害他人肖像权与著作权，不得利用本服务从事任何违法违规行为。</p>',
@@ -393,7 +393,7 @@ async function cfSubmit(d,confirmed=false){
   layer.onclick=event=>{if(event.target===layer)layer.close();};
   return;
  }
- cfBusy=true;cfRefresh();document.querySelector('#cf-form')?.setAttribute('inert','');const source=cfCurrent?.source;const oldTask=d.taskId;try{if(cfSubmitMode==='failed'){cfFeedback('提交未成功，尚未创建任务。输入已保留，请重试。');return;}const task={id:flowId(),key:d.key,title:d.template!==null?cfTemplates[d.template]?.name:cfFeatures[d.key].name+' · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),status:'running',demoReadyAt:Date.now()+demoGenerationDelay,input:structuredClone(d.key==='remake'?{...d,asset:null}:d),createdAt:Date.now(),source};d.taskId=task.id;cfState.tasks.unshift(task);if(cfSubmitMode==='storage'||!await cfPersist()){cfState.tasks=cfState.tasks.filter(t=>t.id!==task.id);d.taskId=oldTask;cfFeedback('任务未能保存，尚未提交。输入仍在，请释放存储空间后重试。');return;}if(photoCreation)cfOpenTask(task.id);else openMy(category);}finally{cfBusy=false;document.querySelector('#cf-form')?.removeAttribute('inert');cfRefresh();}}
+ cfBusy=true;cfRefresh();document.querySelector('#cf-form')?.setAttribute('inert','');const source=cfCurrent?.source;const oldTask=d.taskId;try{if(cfSubmitMode==='failed'){cfFeedback('提交未成功，尚未创建任务。输入已保留，请重试。');return;}const task={id:flowId(),key:d.key,title:d.template!==null?cfTemplates[d.template]?.name:cfFeatures[d.key].name+' · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),status:'running',demoReadyAt:Date.now()+demoGenerationDelay,input:structuredClone(d.key==='remake'?{...d,asset:null}:d),createdAt:Date.now(),source};d.taskId=task.id;cfState.tasks.unshift(task);if(cfSubmitMode==='storage'||!await cfPersist()){cfState.tasks=cfState.tasks.filter(t=>t.id!==task.id);d.taskId=oldTask;cfFeedback('任务未能保存，尚未提交。输入仍在，请释放存储空间后重试。');return;}openMy(category);}finally{cfBusy=false;document.querySelector('#cf-form')?.removeAttribute('inert');cfRefresh();}}
 const cfStatePreview=new URLSearchParams(location.search).get('review')==='states';
 const cfPreviewTasks=cfStatePreview?[
  {key:'selling',title:'通勤包细节展示',art:'reference-bag.jpg'},
@@ -424,32 +424,6 @@ function cfStatePreviewPanel(key){
  panel.querySelectorAll('[data-cf-preview-tab]').forEach(button=>{
   button.onclick=()=>openMy(button.dataset.cfPreviewTab);
  });
-}
-
-function cfOpenPhotoWaiting(task){
- const feature=cfFeatures[task.key];
- const template=cfTemplates[task.input.template];
- showSub(flowEscape(task.title),`<section class="cf-photo-wait" data-cf-wait-id="${flowEscape(task.id)}">
-  <div class="cf-photo-wait-media">
-   <span class="cf-work-spinner" aria-hidden="true"></span>
-  </div>
-  <h3 role="status">${feature.image?'正在打磨画面':'预计制作约 '+(task.input.settings.duration==='15秒'?6:4)+' 分钟'}</h3>
-  ${feature.image?'':'<p>视频生成中</p>'}
-  <button type="button" id="cf-explore">继续探索</button>
-  <p>完成后可在「我的作品」查看</p>
- </section>`);
- comicDevice.classList.add('commerce-task-mode');
- setNav(3);
- const source=task.input.asset instanceof Blob?cfURL(task.input.asset):template?'assets/commerce/'+template.art:'';
- if(source){
-  const img=document.createElement('img');
-  img.src=source;
-  img.alt='本次创作的参考照片';
-  sub.querySelector('.cf-photo-wait-media').prepend(img);
- }
- cfBack(()=>openMy(feature.image?'image':'video'));
- sub.querySelector('#cf-explore').onclick=()=>openCommerce();
- cfReviewTask(task.id);
 }
 
 function cfOpenCompletedTask(task){
@@ -530,7 +504,7 @@ function cfOpenFailedTask(task){
  else cfReviewTask(task.id);
 }
 
-function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks.find(t=>t.id===id);if(!t){openMy();return;}if(t.status==='running'&&cfFeatures[t.key].photoFirst){cfOpenPhotoWaiting(t);return;}if(t.status==='failed'){cfOpenFailedTask(t);return;}if(t.status==='done'&&!t.previewCover){cfOpenCompletedTask(t);return;}showSub(cfFeatures[t.key].name,`<section class="cf-task-state status-${t.status}"><span class="cf-task-symbol">${icon(t.status==='done'?'film':'spark')}</span><small>${cfStatus[t.status]}</small><h3>${flowEscape(t.title)}</h3><p>${{running:'正在制作，离开后可在“我的”查看进度。',done:'本次交互演示已完成，尚无实际生成文件。'}[t.status]}</p></section><section class="cf-task-summary"><h3>本次创作</h3><div id="cf-task-assets"></div><p>${flowEscape(t.input.text||'未填写补充要求')}</p><dl>${Object.entries(t.input.settings).filter(([k])=>!cfFeatures[t.key].image||k!=='duration').map(([k,v])=>`<div><dt>${cfSettingLabels[k]||flowEscape(k)}</dt><dd>${flowEscape(v)}</dd></div>`).join('')}</dl><small>任务 ${flowEscape(t.id.slice(0,8))}</small></section><p id="cf-task-feedback" class="cf-feedback" role="status"></p>`);comicDevice.classList.add('commerce-task-mode');setNav(3);cfSource=t.source;
+function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks.find(t=>t.id===id);if(!t){openMy();return;}if(t.status==='running'&&cfFeatures[t.key].photoFirst){openMy(cfFeatures[t.key].image?'image':'video');return;}if(t.status==='failed'){cfOpenFailedTask(t);return;}if(t.status==='done'&&!t.previewCover){cfOpenCompletedTask(t);return;}showSub(cfFeatures[t.key].name,`<section class="cf-task-state status-${t.status}"><span class="cf-task-symbol">${icon(t.status==='done'?'film':'spark')}</span><small>${cfStatus[t.status]}</small><h3>${flowEscape(t.title)}</h3><p>${{running:'正在制作，离开后可在“我的”查看进度。',done:'本次交互演示已完成，尚无实际生成文件。'}[t.status]}</p></section><section class="cf-task-summary"><h3>本次创作</h3><div id="cf-task-assets"></div><p>${flowEscape(t.input.text||'未填写补充要求')}</p><dl>${Object.entries(t.input.settings).filter(([k])=>!cfFeatures[t.key].image||k!=='duration').map(([k,v])=>`<div><dt>${cfSettingLabels[k]||flowEscape(k)}</dt><dd>${flowEscape(v)}</dd></div>`).join('')}</dl><small>任务 ${flowEscape(t.id.slice(0,8))}</small></section><p id="cf-task-feedback" class="cf-feedback" role="status"></p>`);comicDevice.classList.add('commerce-task-mode');setNav(3);cfSource=t.source;
  const myCategory=cfFeatures[t.key].image?'image':'video';
  const openTaskList=()=>openMy(myCategory);
  cfBack(openTaskList);
@@ -549,9 +523,10 @@ function cfOpenTask(id){const t=cfState.tasks.find(t=>t.id===id)||cfPreviewTasks
 
 function cfWorkCard(task,cover,images){
  const state=Object.hasOwn(cfStatus,task.status)?task.status:'running';
+ const canOpen=state!=='running'||!cfFeatures[task.key]?.photoFirst;
  const date=new Date(task.createdAt).toLocaleDateString('zh-CN');
  return `<article class="cf-work-card" data-work-status="${state}">
-  <button type="button" class="cf-work-open" data-cf-task="${flowEscape(task.id)}">
+  <button type="button" class="cf-work-open" data-cf-task="${flowEscape(task.id)}" ${canOpen?'':'disabled'}>
    <span class="cf-work-cover">
     ${cover?`<img src="${flowEscape(cover)}" alt="" loading="lazy">`:''}
     ${state==='running'
@@ -563,7 +538,7 @@ function cfWorkCard(task,cover,images){
     <small>${flowEscape(cfFeatures[task.key]?.name||'创作作品')} · ${date}</small>
     <span class="cf-work-status">${cfStatus[state]}</span>
    </span>
-   <span class="cf-work-arrow" aria-hidden="true">›</span>
+   ${canOpen?'<span class="cf-work-arrow" aria-hidden="true">›</span>':''}
   </button>
  </article>`;
 }

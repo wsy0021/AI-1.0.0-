@@ -67,13 +67,7 @@ async function advanceDemoGeneration(){
   }
   if(!commerceChanged&&!dramaChanged)return;
   renderTaskNotices();
-  if(commerceChanged){
-   cfRefresh();
-   const waitingId=sub.querySelector('[data-cf-wait-id]')?.dataset.cfWaitId;
-   if(!sub.hidden&&!sub.classList.contains('hidden')&&commerceTasks.some(task=>task.id===waitingId)){
-    cfOpenTask(waitingId);
-   }
-  }
+  if(commerceChanged)cfRefresh();
   if(dramaChanged)refreshDramaEpisodeCards();
   const panel=sub.matches('.hidden')?null:sub.querySelector('.my-category-tabs [aria-selected="true"]');
   if(panel&&(panel.dataset.myCategory==='drama'?dramaChanged:panel.dataset.myCategory!=='favorites'&&commerceChanged)){
