@@ -2,7 +2,7 @@ const reviewDirectory=document.querySelector('#review-directory');
 const reviewGroups=[
  ['AI 带货',[
   ['commerce-home','带货首页'],['commerce-detail','模板详情'],['commerce-report-options','模板详情 · 更多操作'],['commerce-report','举报成功提示'],
-  ['commerce-tools','全部创作工具'],['commerce-form','一键复刻 · 生成页'],['commerce-settings','生成设置弹层'],
+  ['commerce-tools','全部创作工具'],['commerce-portrait','AI 写真 · 生成页'],['commerce-performance','唱歌跳舞 · 生成页'],['commerce-form','一键复刻 · 生成页'],['commerce-settings','生成设置弹层'],
   ['commerce-ready','已填示例 · 体验提交'],['commerce-consent','生成前确认'],
   ['commerce-running','我的视频 · 生成中'],
   ['commerce-failed','我的视频 · 生成失败'],['commerce-failed-result','视频作品 · 失败页'],['commerce-retry','失败 · 调整后重试'],
@@ -101,6 +101,9 @@ async function openReviewScenario(id){
    if(id==='commerce-report')reviewClick('#cf-report-template');
    break;
   case 'commerce-tools':cfOpenTools({kind:'commerce'});break;
+  case 'commerce-portrait':case 'commerce-performance':
+   await commerceEntry(id==='commerce-portrait'?'AI写真':'唱歌跳舞',{source:{kind:'commerce-tools',parent:{kind:'commerce'}}});
+   break;
   case 'commerce-form':case 'commerce-settings':case 'commerce-ready':case 'commerce-consent':
    await reviewCommerceForm(['commerce-ready','commerce-consent'].includes(id));
    if(id==='commerce-settings')reviewClick('[data-cf-setting="model"]');
