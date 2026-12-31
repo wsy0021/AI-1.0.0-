@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 漫剧 1.0.1 产品需求</title>
+  <style>
+    :root { color-scheme: light; font-family: "PingFang SC", "Microsoft YaHei", sans-serif; color: #24251e; background: #f7f7ef; }
+    body { box-sizing: border-box; max-width: 920px; margin: 0 auto; padding: clamp(20px, 5vw, 56px); line-height: 1.75; overflow-wrap: anywhere; }
+    h1, h2, h3 { line-height: 1.35; }
+    h1 { font-size: clamp(28px, 6vw, 46px); margin: 0 0 12px; }
+    h2 { font-size: 23px; margin: 0 0 16px; }
+    h3 { font-size: 17px; }
+    header p { color: #55584b; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 24px 0; }
+    a { color: #46551d; text-underline-offset: 3px; }
+    section { background: #fff; border: 1px solid #e2e4d6; border-radius: 14px; padding: clamp(16px, 4vw, 28px); margin: 16px 0; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { border-bottom: 1px solid #e2e4d6; text-align: start; padding: 7px 8px; }
+    th { background: #f4f5e9; }
+    li + li { margin-top: 7px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI 漫剧 1.0.1 产品需求</h1>
+    <p>本轮范围为订阅与积分充值。商业规则沿用帧妙 1.0.1，创作规格与页面承接按 AI 漫剧适配。</p>
+    <nav aria-label="需求目录">
+      <a href="#subscription">订阅</a>
+      <a href="#recharge">充值</a>
+      <a href="#credits">积分与结算</a>
+      <a href="#integration">AI 漫剧接入</a>
+      <a href="#acceptance">评审与验收</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="subscription">
+      <h2>订阅</h2>
+      <p>帧妙采用一个自动续费周会员套餐。符合首购资格时首周 <strong>¥9.9</strong>，之后 <strong>¥68/周</strong>。非首购、首购优惠已结束及到期后重新开通均为 <strong>¥68/周</strong>。开通和续费每期发放 <strong>600 积分</strong>，当期有效。正式展示与支付统一读取当前渠道可售商品、首购资格及实付金额。帧妙原型中的 10 分钟倒计时属演示配置，AI 漫剧的正式优惠期限由商品配置确定。</p>
+      <ul>
+        <li>有效会员可提交创作和购买积分，生成按规格扣积分。非会员可浏览案例、填写创作配置，提交时先开通。即使账户里还有充值积分，到期后也须重新开通才能使用。</li>
+        <li>从端内会员入口、非会员生成拦截或非会员充值中心进入完整订阅页。购买区展示实付金额、后续续费周期与价格、取消续订方式和协议。已开通用户进入权益与管理状态。</li>
+        <li>取消自动续订后，当期仍可创作和充值。支付核验、权益到账、账号绑定分别判断。参考帧妙的购买后绑定流程，已绑定用户直接回来源，未绑定用户完成归属后回来源，生成前再次核验。</li>
+      </ul>
+    </section>
+
+    <section id="recharge">
+      <h2>积分充值</h2>
+      <p>有效会员可在充值中心主动购买。生成时积分不足，在当前创作页底部打开充值弹层。两个入口共用同一套商品、价格、到账量和协议。非会员打开充值中心时展示开通入口。</p>
+      <table>
+        <thead><tr><th scope="col">实付</th><th scope="col">基础积分</th><th scope="col">加赠</th><th scope="col">到账积分</th></tr></thead>
+        <tbody>
+          <tr><td>¥10</td><td>200</td><td>0</td><td>200</td></tr>
+          <tr><td>¥30</td><td>600</td><td>0</td><td>600</td></tr>
+          <tr><td>¥50</td><td>1,000</td><td>0</td><td>1,000</td></tr>
+          <tr><td>¥100</td><td>2,000</td><td>100</td><td>2,100</td></tr>
+          <tr><td>¥150</td><td>3,000</td><td>300</td><td>3,300</td></tr>
+          <tr><td>¥200</td><td>4,000</td><td>600</td><td>4,600</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>沿用帧妙现行弹层的层级。顶部显示积分不足提示与当前余额，套餐区突出到账量和实付价。¥30 档标「推荐」，¥200 档标「超值」。本次预计消耗在原页生成按钮展示。</li>
+        <li>支付成功并核验后更新余额。弹层关闭或充值到账后恢复原草稿，用户再次点击生成才提交。从充值中心主动购买时，在充值中心更新余额和明细。</li>
+        <li>取消和明确失败可回到来源。支付结果待确认或发放中时，查询原订单。每一笔成功订单只发放一次积分。</li>
+      </ul>
+    </section>
+
+    <section id="credits">
+      <h2>积分与结算</h2>
+      <ul>
+        <li>会员每期赠送积分期末失效。充值积分按每笔购买起一年有效。会员到期暂停使用，重新开通后可继续使用未过期的余额，沿用原到期时间。</li>
+        <li>参考帧妙规则页，先用当期赠送积分，再按到账顺序用充值积分。明细记录获取、消耗、退回及失效，便于核对余额。</li>
+        <li>帧妙对用户的承诺是提交失败无扣费、生成失败退回已扣积分。成功后主动重做按新任务计费，查看和下载已有结果无需额外生成积分。实际扣退时点、分集结算和跨期失败补偿需在 AI 漫剧服务接入时定稿。</li>
+      </ul>
+    </section>
+
+    <section id="integration">
+      <h2>AI 漫剧接入</h2>
+      <p>建议在「我的」作品分类上方提供会员与积分入口。漫剧、短剧和带货的制作页在生成按钮显示预计积分，调整设置后同步更新。点击生成时依次检查会员、必要绑定和最新余额。关闭购买或完成购买后，恢复标题、剧本、素材、模板、成片设置和所在合集。</p>
+      <ul>
+        <li><strong>漫剧和短剧</strong>　新建与续创按本次所选集数和规格报价，指定集重做只报价该集。多集报价超过余额时，用户可以充值或返回改集数。建议分集记录结算，便于部分失败时只退失败集对应积分。</li>
+        <li><strong>带货</strong>　按具体工具、模型、时长和清晰度匹配报价。视频带货、剧情带货与爆款复刻分别计价。帧妙的普通视频和复刻有不同费率，映射时按工具和规格逐项核对。</li>
+        <li><strong>继续核价的规格</strong>　帧妙 AI 漫剧 15 秒的参考档为 480P 450 积分、720P 600 积分。AI 漫剧还需确认 Seedance 2.0 实际输出规格、短剧单集、带货 1080P 和本产品图文工具费率。智能体剧本和小说生成的收费规则单独确认，帧妙的免费文案帮写口径仅用于对应帮写能力。</li>
+      </ul>
+    </section>
+
+    <section id="acceptance">
+      <h2>评审与验收</h2>
+      <ol>
+        <li>同一购买条件下，订阅页、购买确认和实际订单的价格一致。首购优惠失效及到期续开均正确切换常规价。</li>
+        <li>未开通、取消续订但仍有效、已到期三种身份进入正确页面。到期且历史余额充足时先进入订阅。</li>
+        <li>主动充值与积分不足弹层的六档金额和到账量一致。关闭、支付取消或到账后可继续使用原创作草稿。</li>
+        <li>充值到账后刷新余额，按当前规格重新校验。重复通知或恢复查询同一订单时，权益和积分只发放一次。</li>
+        <li>多集创作按本次集数报价，指定集重做重新报价。部分分集失败可查相应明细和结算状态。</li>
+      </ol>
+      <p>当前交付为需求页。AI 漫剧 1.0.1 的原型将从本页挂载，并在同一版本目录维护。新人触达另行讨论。</p>
+      <p><a href="https://wsy0021.github.io/ai-camera-prototype/commerce/1.0.1/%E5%85%A8%E9%87%8F%E8%AF%84%E5%AE%A1/index.html?state=subscription-first">帧妙 1.0.1 全量评审</a> · <a href="https://wsy0021.github.io/ai-camera-prototype/commerce/1.0.1/%E5%85%A8%E9%87%8F%E8%AF%84%E5%AE%A1/index.html?state=credits-sheet">帧妙积分不足弹层</a></p>
+    </section>
+  </main>
+</body>
+</html>
